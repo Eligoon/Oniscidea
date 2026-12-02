@@ -266,6 +266,16 @@ public class Main {
         Javalin app =
                 Javalin.create(config -> {
 
+                    // CORS configuration: allow the local React frontend
+                    config.bundledPlugins.enableCors(cors -> {
+                        cors.addRule(it -> {
+                            it.allowHost("http://localhost:5173");
+                        });
+                    });
+
+                    // Automatically handle OPTIONS requests for configured routes
+                    config.bundledPlugins.enableHttpAllowedMethodsOnRoutes();
+
                     // Error handling
                     config.routes.exception(
                             ApiException.class,
@@ -284,7 +294,10 @@ public class Main {
                     config.routes.exception(
                             JsonProcessingException.class,
                             (e, ctx) -> {
-                                logger.warn("Invalid JSON request body: {}", e.getOriginalMessage());
+                                logger.warn(
+                                        "Invalid JSON request body: {}",
+                                        e.getOriginalMessage()
+                                );
 
                                 ctx.status(400);
                                 ctx.json(
@@ -295,7 +308,6 @@ public class Main {
                                 );
                             }
                     );
-
 
                     config.routes.exception(
                             Exception.class,
@@ -315,6 +327,7 @@ public class Main {
                             }
                     );
 
+                    // Log incoming requests
                     config.routes.before(ctx -> {
                         logger.info(
                                 "Incoming request: {} {}",
@@ -323,6 +336,7 @@ public class Main {
                         );
                     });
 
+                    // Log outgoing responses
                     config.routes.after(ctx -> {
                         logger.info(
                                 "Response: {} {} -> {}",
@@ -332,6 +346,7 @@ public class Main {
                         );
                     });
 
+                    // JWT authentication middleware
                     config.routes.before(ctx -> {
                         String path = ctx.path();
                         String method = ctx.method().toString();
@@ -351,6 +366,7 @@ public class Main {
                                         && method.equals("GET"));
 
                         if (path.startsWith("/api/")
+                                && !method.equals("OPTIONS")
                                 && !publicRoute) {
                             jwtAuthentication.authenticate(ctx);
                         }
