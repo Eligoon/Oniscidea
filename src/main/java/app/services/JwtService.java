@@ -12,7 +12,7 @@ import java.util.Date;
 public class JwtService {
 
     private static final long EXPIRATION_TIME =
-            1000 * 60 * 60;
+            1000 * 60 * 60 * 3;
 
     private final SecretKey secretKey;
 
