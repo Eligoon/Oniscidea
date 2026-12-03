@@ -270,7 +270,7 @@ public class Main {
                     config.bundledPlugins.enableCors(cors -> {
                         cors.addRule(it -> {
                             it.allowHost("http://localhost:5173",
-                                    "http://oniscidea.dk");
+                                    "https://oniscidea.dk");
                         });
                     });
 
