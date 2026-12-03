@@ -269,7 +269,8 @@ public class Main {
                     // CORS configuration: allow the local React frontend
                     config.bundledPlugins.enableCors(cors -> {
                         cors.addRule(it -> {
-                            it.allowHost("http://localhost:5173");
+                            it.allowHost("http://localhost:5173",
+                                    "http://oniscidea.dk");
                         });
                     });
 
