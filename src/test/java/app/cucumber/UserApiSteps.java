@@ -1,9 +1,8 @@
+
 package app.cucumber;
 
 import app.Main;
 import app.config.HibernateConfig;
-import app.daos.GoogleCalendarConnectionDAO;
-import app.services.GoogleCalendarService;
 import io.cucumber.java.AfterAll;
 import io.cucumber.java.BeforeAll;
 import io.cucumber.java.en.And;
@@ -15,8 +14,6 @@ import io.restassured.response.Response;
 import jakarta.persistence.EntityManagerFactory;
 import org.junit.jupiter.api.Assertions;
 import org.testcontainers.containers.PostgreSQLContainer;
-
-import java.time.ZonedDateTime;
 
 import static io.restassured.RestAssured.given;
 
@@ -48,29 +45,7 @@ public class UserApiSteps {
                         postgres.getPassword()
                 );
 
-        GoogleCalendarService googleCalendarService =
-                new GoogleCalendarService(
-                        new GoogleCalendarConnectionDAO(emf)
-                ) {
-                    @Override
-                    public String createCalendar(Integer userId, String calendarName) {
-                        return "test-calendar-" + userId;
-                    }
-
-                    @Override
-                    public String createEvent(
-                            Integer userId,
-                            String googleCalendarId,
-                            String title,
-                            String description,
-                            ZonedDateTime start,
-                            ZonedDateTime end
-                    ) {
-                        return "test-event-" + userId;
-                    }
-                };
-
-        app = Main.createApp(emf, googleCalendarService);
+        app = Main.createApp(emf);
 
         app.start(7071);
     }
