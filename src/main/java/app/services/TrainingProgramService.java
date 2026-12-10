@@ -1,8 +1,8 @@
-
 package app.services;
 
 import app.daos.ProfileDAO;
 import app.daos.TrainingProgramDAO;
+import app.daos.TrainingSessionDAO;
 import app.dtos.TrainingProgramDTO;
 import app.entities.Profile;
 import app.entities.TrainingProgram;
@@ -15,13 +15,16 @@ public class TrainingProgramService {
 
     private final TrainingProgramDAO trainingProgramDAO;
     private final ProfileDAO profileDAO;
+    private final TrainingSessionDAO trainingSessionDAO;
 
     public TrainingProgramService(
             TrainingProgramDAO trainingProgramDAO,
-            ProfileDAO profileDAO
+            ProfileDAO profileDAO,
+            TrainingSessionDAO trainingSessionDAO
     ) {
         this.trainingProgramDAO = trainingProgramDAO;
         this.profileDAO = profileDAO;
+        this.trainingSessionDAO = trainingSessionDAO;
     }
 
     public TrainingProgramDTO createTrainingProgram(
@@ -162,10 +165,27 @@ public class TrainingProgramService {
 
         ensureOwnership(program, authenticatedUserId);
 
+        boolean hasTrainingSessions =
+                trainingSessionDAO.getAll().stream()
+                        .anyMatch(session ->
+                                session.getTrainingProgram()
+                                        .getId()
+                                        .equals(id)
+                        );
+
+        if (hasTrainingSessions) {
+            throw new ApiException(
+                    409,
+                    "This training program cannot be deleted because it is used by existing training sessions."
+            );
+        }
+
         trainingProgramDAO.delete(id);
     }
 
-    private void requireAuthenticatedUser(Integer authenticatedUserId) {
+    private void requireAuthenticatedUser(
+            Integer authenticatedUserId
+    ) {
         if (authenticatedUserId == null) {
             throw new ApiException(
                     401,
