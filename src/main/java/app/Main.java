@@ -1,3 +1,4 @@
+
 package app;
 
 import app.config.BodyPartSeeder;
@@ -73,10 +74,15 @@ public class Main {
         TrainingProgramDAO trainingProgramDAO =
                 new TrainingProgramDAO(emf);
 
+        // TrainingSession DAO
+        TrainingSessionDAO trainingSessionDAO =
+                new TrainingSessionDAO(emf);
+
         TrainingProgramService trainingProgramService =
                 new TrainingProgramService(
                         trainingProgramDAO,
-                        profileDAO
+                        profileDAO,
+                        trainingSessionDAO
                 );
 
         TrainingProgramController trainingProgramController =
@@ -134,9 +140,6 @@ public class Main {
                 );
 
         // TrainingSession
-        TrainingSessionDAO trainingSessionDAO =
-                new TrainingSessionDAO(emf);
-
         TrainingCalendarDAO trainingCalendarDAO =
                 new TrainingCalendarDAO(emf);
 
