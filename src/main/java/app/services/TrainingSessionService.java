@@ -1,3 +1,4 @@
+
 package app.services;
 
 import app.daos.ProfileDAO;
@@ -14,8 +15,6 @@ import app.exceptions.ValidationException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
 
 public class TrainingSessionService {
@@ -24,20 +23,17 @@ public class TrainingSessionService {
     private final TrainingCalendarDAO trainingCalendarDAO;
     private final TrainingProgramDAO trainingProgramDAO;
     private final ProfileDAO profileDAO;
-    private final GoogleCalendarService googleCalendarService;
 
     public TrainingSessionService(
             TrainingSessionDAO trainingSessionDAO,
             TrainingCalendarDAO trainingCalendarDAO,
             TrainingProgramDAO trainingProgramDAO,
-            ProfileDAO profileDAO,
-            GoogleCalendarService googleCalendarService
+            ProfileDAO profileDAO
     ) {
         this.trainingSessionDAO = trainingSessionDAO;
         this.trainingCalendarDAO = trainingCalendarDAO;
         this.trainingProgramDAO = trainingProgramDAO;
         this.profileDAO = profileDAO;
-        this.googleCalendarService = googleCalendarService;
     }
 
     public TrainingSessionDTO createTrainingSession(
@@ -70,6 +66,15 @@ public class TrainingSessionService {
                 authenticatedUserId
         );
 
+        // Make sure the calendar and training program
+        // belong to the same profile.
+        if (!calendar.getProfile().getId()
+                .equals(trainingProgram.getProfile().getId())) {
+            throw new ValidationException(
+                    "Calendar and training program must belong to the same profile"
+            );
+        }
+
         TrainingSession session = new TrainingSession(
                 trainingDate,
                 startTime,
@@ -80,71 +85,6 @@ public class TrainingSessionService {
 
         TrainingSession created =
                 trainingSessionDAO.create(session);
-
-        // Diagnostic logging: check the Google Calendar ID loaded by Hibernate.
-        String googleCalendarId = calendar.getGoogleCalendarId();
-
-        System.out.println(
-                "[Google Calendar] Calendar ID for training calendar "
-                        + calendarId + ": "
-                        + (googleCalendarId == null
-                        || googleCalendarId.isBlank()
-                        ? "<null or blank>"
-                        : "<present>")
-        );
-
-        if (googleCalendarId != null
-                && !googleCalendarId.isBlank()) {
-
-            System.out.println(
-                    "[Google Calendar] Creating event for training session "
-                            + created.getId()
-            );
-
-            ZonedDateTime start = ZonedDateTime.of(
-                    trainingDate,
-                    startTime,
-                    ZoneId.of("Europe/Copenhagen")
-            );
-
-            ZonedDateTime end = ZonedDateTime.of(
-                    trainingDate,
-                    endTime,
-                    ZoneId.of("Europe/Copenhagen")
-            );
-
-            String googleEventId = googleCalendarService.createEvent(
-                    authenticatedUserId,
-                    googleCalendarId,
-                    trainingProgram.getName(),
-                    null,
-                    start,
-                    end
-            );
-
-            System.out.println(
-                    "[Google Calendar] Event creation returned an ID: "
-                            + (googleEventId != null
-                            && !googleEventId.isBlank())
-            );
-
-            created.setGoogleEventId(googleEventId);
-
-            created = trainingSessionDAO.update(created);
-
-            System.out.println(
-                    "[Google Calendar] Training session "
-                            + created.getId()
-                            + " updated with Google event ID: "
-                            + (created.getGoogleEventId() != null
-                            && !created.getGoogleEventId().isBlank())
-            );
-        } else {
-            System.out.println(
-                    "[Google Calendar] Event creation skipped because "
-                            + "the calendar ID is missing."
-            );
-        }
 
         return toDTO(created);
     }
@@ -230,99 +170,11 @@ public class TrainingSessionService {
                 authenticatedUserId
         );
 
-        TrainingCalendar oldCalendar =
-                trainingCalendarDAO.getById(
-                        session.getCalendar().getId()
-                );
-        String oldGoogleCalendarId =
-                oldCalendar.getGoogleCalendarId();
-        String newGoogleCalendarId =
-                calendar.getGoogleCalendarId();
-        String googleEventId = session.getGoogleEventId();
-
-        if (googleEventId != null && !googleEventId.isBlank()) {
-            if (oldGoogleCalendarId == null
-                    || oldGoogleCalendarId.isBlank()) {
-                throw new ValidationException(
-                        "Google Calendar ID is required to synchronize this event"
-                );
-            }
-
-            if (newGoogleCalendarId == null
-                    || newGoogleCalendarId.isBlank()) {
-                googleCalendarService.deleteEvent(
-                        authenticatedUserId,
-                        oldGoogleCalendarId,
-                        googleEventId
-                );
-                session.setGoogleEventId(null);
-            } else {
-                ZonedDateTime start = ZonedDateTime.of(
-                        trainingDate,
-                        startTime,
-                        ZoneId.of("Europe/Copenhagen")
-                );
-
-                ZonedDateTime end = ZonedDateTime.of(
-                        trainingDate,
-                        endTime,
-                        ZoneId.of("Europe/Copenhagen")
-                );
-
-                if (oldGoogleCalendarId.equals(newGoogleCalendarId)) {
-                    googleCalendarService.updateEvent(
-                            authenticatedUserId,
-                            newGoogleCalendarId,
-                            googleEventId,
-                            trainingProgram.getName(),
-                            null,
-                            start,
-                            end
-                    );
-                } else {
-                    String newGoogleEventId =
-                            googleCalendarService.createEvent(
-                                    authenticatedUserId,
-                                    newGoogleCalendarId,
-                                    trainingProgram.getName(),
-                                    null,
-                                    start,
-                                    end
-                            );
-
-                    googleCalendarService.deleteEvent(
-                            authenticatedUserId,
-                            oldGoogleCalendarId,
-                            googleEventId
-                    );
-
-                    session.setGoogleEventId(newGoogleEventId);
-                }
-            }
-        } else if (newGoogleCalendarId != null
-                && !newGoogleCalendarId.isBlank()) {
-            ZonedDateTime start = ZonedDateTime.of(
-                    trainingDate,
-                    startTime,
-                    ZoneId.of("Europe/Copenhagen")
+        if (!calendar.getProfile().getId()
+                .equals(trainingProgram.getProfile().getId())) {
+            throw new ValidationException(
+                    "Calendar and training program must belong to the same profile"
             );
-
-            ZonedDateTime end = ZonedDateTime.of(
-                    trainingDate,
-                    endTime,
-                    ZoneId.of("Europe/Copenhagen")
-            );
-
-            String newGoogleEventId = googleCalendarService.createEvent(
-                    authenticatedUserId,
-                    newGoogleCalendarId,
-                    trainingProgram.getName(),
-                    null,
-                    start,
-                    end
-            );
-
-            session.setGoogleEventId(newGoogleEventId);
         }
 
         session.update(
@@ -357,27 +209,6 @@ public class TrainingSessionService {
                 trainingSessionDAO.getById(id);
 
         ensureSessionOwnership(session, authenticatedUserId);
-
-        String googleEventId = session.getGoogleEventId();
-        TrainingCalendar calendar =
-                trainingCalendarDAO.getById(
-                        session.getCalendar().getId()
-                );
-        String googleCalendarId = calendar.getGoogleCalendarId();
-
-        if (googleEventId != null && !googleEventId.isBlank()) {
-            if (googleCalendarId == null || googleCalendarId.isBlank()) {
-                throw new ValidationException(
-                        "Google Calendar ID is required to delete this event"
-                );
-            }
-
-            googleCalendarService.deleteEvent(
-                    authenticatedUserId,
-                    googleCalendarId,
-                    googleEventId
-            );
-        }
 
         trainingSessionDAO.delete(id);
     }
@@ -510,9 +341,7 @@ public class TrainingSessionService {
         }
     }
 
-    private TrainingSessionDTO toDTO(
-            TrainingSession session
-    ) {
+    private TrainingSessionDTO toDTO(TrainingSession session) {
         return new TrainingSessionDTO(
                 session.getId(),
                 session.getCalendar().getId(),
@@ -521,8 +350,7 @@ public class TrainingSessionService {
                 session.getStartTime(),
                 session.getEndTime(),
                 session.isCompleted(),
-                session.getNotes(),
-                session.getGoogleEventId()
+                session.getNotes()
         );
     }
 }

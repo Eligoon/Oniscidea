@@ -37,8 +37,6 @@ public class TrainingSession {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
-    private String googleEventId;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "calendar_id", nullable = false)
     @ToString.Exclude
@@ -107,12 +105,6 @@ public class TrainingSession {
         this.notes = notes;
         this.calendar = calendar;
         this.trainingProgram = trainingProgram;
-    }
-
-    public void setGoogleEventId(
-            String googleEventId
-    ) {
-        this.googleEventId = googleEventId;
     }
 
     @Override

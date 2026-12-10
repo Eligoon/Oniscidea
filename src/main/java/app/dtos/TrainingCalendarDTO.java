@@ -7,8 +7,8 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class TrainingCalendarDTO {
+
     private Integer id;
     private String name;
     private Integer profileId;
-    private String googleCalendarId;
 }

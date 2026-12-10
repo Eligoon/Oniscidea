@@ -1,3 +1,4 @@
+
 package app.services;
 
 import app.daos.ProfileDAO;
@@ -14,16 +15,13 @@ public class TrainingCalendarService {
 
     private final TrainingCalendarDAO trainingCalendarDAO;
     private final ProfileDAO profileDAO;
-    private final GoogleCalendarService googleCalendarService;
 
     public TrainingCalendarService(
             TrainingCalendarDAO trainingCalendarDAO,
-            ProfileDAO profileDAO,
-            GoogleCalendarService googleCalendarService
+            ProfileDAO profileDAO
     ) {
         this.trainingCalendarDAO = trainingCalendarDAO;
         this.profileDAO = profileDAO;
-        this.googleCalendarService = googleCalendarService;
     }
 
     public TrainingCalendarDTO createTrainingCalendar(
@@ -50,16 +48,8 @@ public class TrainingCalendarService {
             );
         }
 
-        String googleCalendarId =
-                googleCalendarService.createCalendar(
-                        authenticatedUserId,
-                        name
-                );
-
         TrainingCalendar calendar =
                 new TrainingCalendar(name, profile);
-
-        calendar.setGoogleCalendarId(googleCalendarId);
 
         TrainingCalendar created = trainingCalendarDAO.create(calendar);
 
@@ -116,7 +106,6 @@ public class TrainingCalendarService {
                         .id(existing.getId())
                         .name(name)
                         .profile(existing.getProfile())
-                        .googleCalendarId(existing.getGoogleCalendarId())
                         .build();
 
         TrainingCalendar updated =
@@ -171,8 +160,7 @@ public class TrainingCalendarService {
         return new TrainingCalendarDTO(
                 calendar.getId(),
                 calendar.getName(),
-                calendar.getProfile().getId(),
-                calendar.getGoogleCalendarId()
+                calendar.getProfile().getId()
         );
     }
 }

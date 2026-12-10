@@ -35,24 +35,7 @@ public class Main {
         createApp(emf).start(7070);
     }
 
-    public static Javalin createApp(
-            EntityManagerFactory emf
-    ) {
-        GoogleCalendarConnectionDAO googleCalendarConnectionDAO =
-                new GoogleCalendarConnectionDAO(emf);
-
-        GoogleCalendarService googleCalendarService =
-                new GoogleCalendarService(
-                        googleCalendarConnectionDAO
-                );
-
-        return createApp(emf, googleCalendarService);
-    }
-
-    public static Javalin createApp(
-            EntityManagerFactory emf,
-            GoogleCalendarService googleCalendarService
-    ) {
+    public static Javalin createApp(EntityManagerFactory emf) {
 
         // User
         UserDAO userDAO =
@@ -150,32 +133,7 @@ public class Main {
                         exerciseBodyPartService
                 );
 
-        // Google Calendar
-
-        GoogleCalendarConnectionDAO googleCalendarConnectionDAO =
-                new GoogleCalendarConnectionDAO(emf);
-
-        GoogleOAuthService googleOAuthService =
-                new GoogleOAuthService(
-                        googleCalendarConnectionDAO,
-                        userDAO
-                );
-
-        GoogleCalendarExecutor googleCalendarExecutor =
-                new GoogleCalendarExecutor();
-
-        GoogleOAuthController googleOAuthController =
-                new GoogleOAuthController(
-                        googleOAuthService
-                );
-
-        GoogleCalendarController googleCalendarController =
-                new GoogleCalendarController(
-                        googleCalendarService
-                );
-
         // TrainingSession
-
         TrainingSessionDAO trainingSessionDAO =
                 new TrainingSessionDAO(emf);
 
@@ -187,8 +145,7 @@ public class Main {
                         trainingSessionDAO,
                         trainingCalendarDAO,
                         trainingProgramDAO,
-                        profileDAO,
-                        googleCalendarService
+                        profileDAO
                 );
 
         TrainingSessionController trainingSessionController =
@@ -197,12 +154,10 @@ public class Main {
                 );
 
         // TrainingCalendar
-
         TrainingCalendarService trainingCalendarService =
                 new TrainingCalendarService(
                         trainingCalendarDAO,
-                        profileDAO,
-                        googleCalendarService
+                        profileDAO
                 );
 
         TrainingCalendarController trainingCalendarController =
@@ -211,7 +166,6 @@ public class Main {
                 );
 
         // Logs
-
         ExerciseLogDAO exerciseLogDAO =
                 new ExerciseLogDAO(emf);
 
@@ -247,7 +201,6 @@ public class Main {
                 );
 
         // Note
-
         NoteDAO noteDAO =
                 new NoteDAO(emf);
 
@@ -261,7 +214,6 @@ public class Main {
                 new NoteController(
                         noteService
                 );
-
 
         Javalin app =
                 Javalin.create(config -> {
@@ -357,8 +309,6 @@ public class Main {
                                         && method.equals("POST"))
                                         || (path.equals("/api/login")
                                         && method.equals("POST"))
-                                        || (path.equals("/api/google-calendar/callback")
-                                        && method.equals("GET"))
                                         || (path.matches("/api/exercises/\\d+")
                                         && method.equals("GET"))
                                         || (path.equals("/api/body-parts")
@@ -413,7 +363,6 @@ public class Main {
                     );
 
                     // Profile routes
-
                     config.routes.post(
                             "/api/profiles",
                             profileController::create
@@ -439,9 +388,7 @@ public class Main {
                             profileController::delete
                     );
 
-
                     // TrainingProgram routes
-
                     config.routes.post(
                             "/api/training-programs",
                             trainingProgramController::create
@@ -565,33 +512,6 @@ public class Main {
                     config.routes.delete(
                             "/api/exercises/{id}/body-parts/{bodyPartId}",
                             exerciseBodyPartController::removeBodyPart
-                    );
-
-                    // Google Calendar
-
-                    config.routes.get(
-                            "/api/google-calendar/connect",
-                            googleOAuthController::connect
-                    );
-
-                    config.routes.get(
-                            "/api/google-calendar/callback",
-                            googleOAuthController::callback
-                    );
-
-                    config.routes.post(
-                            "/api/google-calendar/events",
-                            googleCalendarController::createEvent
-                    );
-
-                    config.routes.put(
-                            "/api/google-calendar/events/{eventId}",
-                            googleCalendarController::updateEvent
-                    );
-
-                    config.routes.delete(
-                            "/api/google-calendar/events/{eventId}",
-                            googleCalendarController::deleteEvent
                     );
 
                     // Exercise logs

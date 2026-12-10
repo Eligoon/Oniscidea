@@ -25,9 +25,6 @@ public class TrainingCalendar {
     @Column(nullable = false)
     private String name;
 
-    @Column
-    private String googleCalendarId;
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "profile_id", nullable = false)
     @ToString.Exclude
@@ -65,12 +62,6 @@ public class TrainingCalendar {
     ) {
         this.name = name;
         this.profile = profile;
-    }
-
-    public void setGoogleCalendarId(
-            String googleCalendarId
-    ) {
-        this.googleCalendarId = googleCalendarId;
     }
 
     @Override
