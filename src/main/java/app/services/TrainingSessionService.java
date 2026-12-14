@@ -42,6 +42,7 @@ public class TrainingSessionService {
             LocalTime endTime,
             Integer calendarId,
             Integer trainingProgramId,
+            String notes,
             Integer authenticatedUserId
     ) {
         requireAuthenticatedUser(authenticatedUserId);
@@ -80,7 +81,8 @@ public class TrainingSessionService {
                 startTime,
                 endTime,
                 calendar,
-                trainingProgram
+                trainingProgram,
+                notes
         );
 
         TrainingSession created =

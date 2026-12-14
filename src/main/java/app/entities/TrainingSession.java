@@ -79,13 +79,15 @@ public class TrainingSession {
             LocalTime startTime,
             LocalTime endTime,
             TrainingCalendar calendar,
-            TrainingProgram trainingProgram
+            TrainingProgram trainingProgram,
+            String notes
     ) {
         this.trainingDate = trainingDate;
         this.startTime = startTime;
         this.endTime = endTime;
         this.calendar = calendar;
         this.trainingProgram = trainingProgram;
+        this.notes = notes;
         this.completed = false;
     }
 

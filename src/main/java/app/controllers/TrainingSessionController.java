@@ -31,6 +31,7 @@ public class TrainingSessionController {
                         request.getEndTime(),
                         request.getCalendarId(),
                         request.getTrainingProgramId(),
+                        request.getNotes(),
                         authenticatedUserId
                 );
 
@@ -56,9 +57,7 @@ public class TrainingSessionController {
                 ctx.attribute("authenticatedUserId");
 
         Integer id =
-                Integer.parseInt(
-                        ctx.pathParam("id")
-                );
+                Integer.parseInt(ctx.pathParam("id"));
 
         TrainingSessionDTO session =
                 trainingSessionService.getTrainingSession(
@@ -75,9 +74,7 @@ public class TrainingSessionController {
                 ctx.attribute("authenticatedUserId");
 
         Integer id =
-                Integer.parseInt(
-                        ctx.pathParam("id")
-                );
+                Integer.parseInt(ctx.pathParam("id"));
 
         TrainingSessionDTO request =
                 ctx.bodyAsClass(TrainingSessionDTO.class);
@@ -104,9 +101,7 @@ public class TrainingSessionController {
                 ctx.attribute("authenticatedUserId");
 
         Integer id =
-                Integer.parseInt(
-                        ctx.pathParam("id")
-                );
+                Integer.parseInt(ctx.pathParam("id"));
 
         trainingSessionService.deleteTrainingSession(
                 id,
