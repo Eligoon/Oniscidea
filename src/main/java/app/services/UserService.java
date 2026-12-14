@@ -40,6 +40,12 @@ public class UserService {
             );
         }
 
+        if (userDAO.emailExists(email)) {
+            throw new ValidationException(
+                    "An account with this email already exists"
+            );
+        }
+
         User user =
                 userDAO.createUser(
                         name,

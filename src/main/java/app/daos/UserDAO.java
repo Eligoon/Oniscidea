@@ -135,6 +135,20 @@ public class UserDAO implements IDAO<User, Integer> {
         }
     }
 
+    //Checks to see if email already exists
+    public boolean emailExists(String email) {
+        try (EntityManager em = emf.createEntityManager()) {
+            TypedQuery<Long> query = em.createQuery(
+                    "SELECT COUNT(u) FROM User u WHERE u.email = :email",
+                    Long.class
+            );
+
+            query.setParameter("email", email);
+
+            return query.getSingleResult() > 0;
+        }
+    }
+
     @Override
     public User getById(Integer id) {
         if (id == null) {
