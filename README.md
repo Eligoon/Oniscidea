@@ -142,7 +142,8 @@ Authorization: Bearer <token>
   "trainingProgramId": 1,
   "date": "2026-11-06",
   "startTime": "10:00:00",
-  "endTime": "10:45:00"
+  "endTime": "10:45:00",
+  "note": "Strength training"
 }
 ```
 
