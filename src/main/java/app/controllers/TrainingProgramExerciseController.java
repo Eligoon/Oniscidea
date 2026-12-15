@@ -4,6 +4,8 @@ package app.controllers;
 import app.dtos.TrainingProgramExerciseDTO;
 import app.services.TrainingProgramExerciseService;
 import io.javalin.http.Context;
+import java.util.List;
+import app.dtos.TrainingProgramExerciseDetailsDTO;
 
 public class TrainingProgramExerciseController {
 
@@ -15,6 +17,22 @@ public class TrainingProgramExerciseController {
     ) {
         this.trainingProgramExerciseService =
                 trainingProgramExerciseService;
+    }
+
+    public void getExercises(Context ctx) {
+        Integer trainingProgramId =
+                Integer.parseInt(ctx.pathParam("id"));
+
+        Integer authenticatedUserId =
+                ctx.attribute("authenticatedUserId");
+
+        List<TrainingProgramExerciseDetailsDTO> exercises =
+                trainingProgramExerciseService.getExercisesForProgram(
+                        trainingProgramId,
+                        authenticatedUserId
+                );
+
+        ctx.json(exercises);
     }
 
     public void addExercise(Context ctx) {
