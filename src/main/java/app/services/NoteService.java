@@ -207,7 +207,8 @@ public class NoteService {
                 note.getId(),
                 note.getTitle(),
                 note.getText(),
-                note.getProfile().getId()
+                note.getProfile().getId(),
+                note.getCreatedAt()
         );
     }
 }

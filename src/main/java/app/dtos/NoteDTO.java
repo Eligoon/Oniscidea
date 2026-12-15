@@ -2,6 +2,8 @@ package app.dtos;
 
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -12,4 +14,5 @@ public class NoteDTO {
     private String title;
     private String text;
     private Integer profileId;
+    private LocalDateTime createdAt;
 }
