@@ -423,6 +423,11 @@ public class Main {
                             trainingProgramExerciseController::addExercise
                     );
 
+                    config.routes.get(
+                            "/api/training-programs/{id}/exercises",
+                            trainingProgramExerciseController::getExercises
+                    );
+
                     config.routes.delete(
                             "/api/training-programs/{id}/exercises/{exerciseId}",
                             trainingProgramExerciseController::deleteExercise
