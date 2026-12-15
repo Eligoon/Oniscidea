@@ -108,6 +108,43 @@ public class TrainingProgramExerciseDAO
         }
     }
 
+
+    public List<TrainingProgramExercise> getByTrainingProgramId(
+            Integer trainingProgramId
+    ) {
+        if (trainingProgramId == null) {
+            throw new ValidationException(
+                    "Training program id is required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                TypedQuery<TrainingProgramExercise> query =
+                        em.createQuery(
+                                "SELECT DISTINCT tpe " +
+                                        "FROM TrainingProgramExercise tpe " +
+                                        "JOIN FETCH tpe.exercise e " +
+                                        "LEFT JOIN FETCH e.bodyParts " +
+                                        "WHERE tpe.trainingProgram.id = :programId " +
+                                        "ORDER BY tpe.orderIndex",
+                                TrainingProgramExercise.class
+                        );
+
+                query.setParameter("programId", trainingProgramId);
+
+                return query.getResultList();
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get training program exercises failed",
+                        e
+                );
+            }
+        }
+    }
+
+
     @Override
     public TrainingProgramExercise update(
             TrainingProgramExercise entity) {
