@@ -13,4 +13,5 @@ public class ExerciseDTO {
     private String name;
     private String description;
     private List<BodyPartDTO> bodyParts;
+    private boolean isCustom;
 }
