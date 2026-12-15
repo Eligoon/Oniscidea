@@ -13,6 +13,9 @@ import app.entities.TrainingProgramExercise;
 import app.exceptions.ResourceNotFoundException;
 import app.exceptions.ValidationException;
 import io.javalin.http.ForbiddenResponse;
+import app.dtos.TrainingProgramExerciseDetailsDTO;
+import app.dtos.BodyPartDTO;
+import java.util.List;
 
 public class TrainingProgramExerciseService {
 
@@ -147,6 +150,57 @@ public class TrainingProgramExerciseService {
                 "Exercise is not part of this training program"
         );
     }
+
+
+    public List<TrainingProgramExerciseDetailsDTO> getExercisesForProgram(
+            Integer trainingProgramId,
+            Integer authenticatedUserId
+    ) {
+        if (trainingProgramId == null) {
+            throw new ValidationException(
+                    "Training program id is required"
+            );
+        }
+
+        if (authenticatedUserId == null) {
+            throw new ForbiddenResponse(
+                    "You do not have access to this training program"
+            );
+        }
+
+        TrainingProgram trainingProgram =
+                trainingProgramDAO.getById(trainingProgramId);
+
+        verifyProgramOwnership(
+                trainingProgram,
+                authenticatedUserId
+        );
+
+        return trainingProgramExerciseDAO
+                .getByTrainingProgramId(trainingProgramId)
+                .stream()
+                .map(entity -> new TrainingProgramExerciseDetailsDTO(
+                        entity.getId(),
+                        entity.getTrainingProgram().getId(),
+                        entity.getExercise().getId(),
+                        entity.getExercise().getName(),
+                        entity.getExercise().getDescription(),
+                        entity.getOrderIndex(),
+                        entity.getPlannedSets(),
+                        entity.getPlannedReps(),
+                        entity.getRestSeconds(),
+                        entity.getExercise().getBodyParts()
+                                .stream()
+                                .map(bodyPart -> new BodyPartDTO(
+                                        bodyPart.getId(),
+                                        bodyPart.getName(),
+                                        bodyPart.getColor()
+                                ))
+                                .toList()
+                ))
+                .toList();
+    }
+
 
     private void verifyProgramOwnership(
             TrainingProgram trainingProgram,
