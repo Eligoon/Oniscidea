@@ -125,7 +125,8 @@ public class ExerciseService {
                 exercise.getId(),
                 exercise.getName(),
                 exercise.getDescription(),
-                bodyParts
+                bodyParts,
+                exercise.getOwner() != null
         );
     }
 
