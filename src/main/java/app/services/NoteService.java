@@ -141,6 +141,7 @@ public class NoteService {
                         .title(title)
                         .text(text)
                         .profile(existing.getProfile())
+                        .createdAt(existing.getCreatedAt())
                         .build();
 
         Note updated =
