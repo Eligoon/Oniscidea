@@ -247,7 +247,8 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
 
             try {
                 TypedQuery<Exercise> query = em.createQuery(
-                        "SELECT e FROM Exercise e " +
+                        "SELECT DISTINCT e FROM Exercise e " +
+                                "LEFT JOIN FETCH e.bodyParts " +
                                 "WHERE e.id = :id AND e.owner.id = :userId",
                         Exercise.class
                 );
