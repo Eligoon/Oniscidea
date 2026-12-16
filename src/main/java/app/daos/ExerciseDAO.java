@@ -1,6 +1,7 @@
 package app.daos;
 
 import app.entities.Exercise;
+import app.exceptions.ConflictException;
 import app.exceptions.DatabaseException;
 import app.exceptions.ResourceNotFoundException;
 import app.exceptions.ValidationException;
@@ -318,6 +319,21 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                 if (results.isEmpty()) {
                     throw new ResourceNotFoundException(
                             "Custom exercise not found"
+                    );
+                }
+
+                // Check whether the exercise is used in a training program.
+                Long usageCount = em.createQuery(
+                                "SELECT COUNT(tpe) FROM TrainingProgramExercise tpe " +
+                                        "WHERE tpe.exercise.id = :exerciseId",
+                                Long.class
+                        )
+                        .setParameter("exerciseId", id)
+                        .getSingleResult();
+
+                if (usageCount > 0) {
+                    throw new ConflictException(
+                            "This exercise cannot be deleted because it is currently used in a training program."
                     );
                 }
 
