@@ -12,24 +12,50 @@ public class BodyPartSeeder {
     }
 
     public static void seed(BodyPartDAO bodyPartDAO) {
+
         Map<String, String> predefined = Map.ofEntries(
-                Map.entry("Head", "#E53935"),
-                Map.entry("Shoulders", "#6A1B9A"),
-                Map.entry("Biceps", "#AB47BC"),
-                Map.entry("Triceps", "#CE93D8"),
-                Map.entry("Chest", "#8D3200"),
-                Map.entry("Back", "#F9A825"),
-                Map.entry("Abs", "#FF6D00"),
-                Map.entry("Obliques", "#FFCC80"),
-                Map.entry("Forearms", "#0D47A1"),
-                Map.entry("Glutes", "#1B5E20"),
-                Map.entry("Quadriceps", "#43A047"),
-                Map.entry("Hamstrings", "#A5D6A7"),
-                Map.entry("Calves", "#F9E300"),
-                Map.entry("Full Body", "#90A4AE")
+
+                // PURPLE – Feet and ankles
+                Map.entry("Ankles", "#B455E0"),
+                Map.entry("Calves", "#7020A0"),
+
+                // BLUE – Legs
+                Map.entry("Thigh", "#00A6FF"),
+                Map.entry("Back-Thigh", "#0033CC"),
+                Map.entry("Hamstrings", "#7B2CFF"),
+                Map.entry("Glutes", "#4169E1"),
+                Map.entry("Leg", "#001B5E"),
+
+                // GREEN – Lower torso
+                Map.entry("Lower-back", "#00A84F"),
+                Map.entry("Core", "#006B35"),
+                Map.entry("Abs", "#65E68A"),
+
+                // YELLOW – Upper torso
+                Map.entry("Upper-Back", "#D6A500"),
+                Map.entry("Chest", "#FFF000"),
+
+                // ORANGE – Arms and hands
+                Map.entry("Upper-Arm", "#FF8C00"),
+                Map.entry("Forearm", "#D95700"),
+                Map.entry("Hands", "#FFC078"),
+
+                // RED – Head and shoulders
+                Map.entry("Neck", "#A00000"),
+                Map.entry("Shoulders", "#FF3030"),
+
+                // TRAINING CATEGORIES
+                Map.entry("Cardio", "#FF69B4"),
+                Map.entry("Balance", "#929AA3"),
+                Map.entry("Strength", "#C49A6C"),
+                Map.entry("Endurance", "#795548"),
+                Map.entry("Stretch", "#00A896"),
+                Map.entry("Pull", "#263746"),
+                Map.entry("Push", "#FFFFFF")
         );
 
         for (Map.Entry<String, String> entry : predefined.entrySet()) {
+
             boolean exists = bodyPartDAO.getAll().stream()
                     .anyMatch(bodyPart ->
                             bodyPart.getName().equalsIgnoreCase(entry.getKey())
