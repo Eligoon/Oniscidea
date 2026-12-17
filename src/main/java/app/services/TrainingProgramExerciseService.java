@@ -1,4 +1,3 @@
-
 package app.services;
 
 import app.daos.ExerciseDAO;
@@ -6,6 +5,8 @@ import app.daos.ProfileDAO;
 import app.daos.TrainingProgramDAO;
 import app.daos.TrainingProgramExerciseDAO;
 import app.dtos.TrainingProgramExerciseDTO;
+import app.dtos.TrainingProgramExerciseDetailsDTO;
+import app.dtos.BodyPartDTO;
 import app.entities.Exercise;
 import app.entities.Profile;
 import app.entities.TrainingProgram;
@@ -13,8 +14,7 @@ import app.entities.TrainingProgramExercise;
 import app.exceptions.ResourceNotFoundException;
 import app.exceptions.ValidationException;
 import io.javalin.http.ForbiddenResponse;
-import app.dtos.TrainingProgramExerciseDetailsDTO;
-import app.dtos.BodyPartDTO;
+
 import java.util.List;
 
 public class TrainingProgramExerciseService {
@@ -49,6 +49,7 @@ public class TrainingProgramExerciseService {
             Integer exerciseOrder,
             Integer plannedSets,
             Integer plannedReps,
+            Integer targetRir,
             Integer restSeconds,
             Integer authenticatedUserId
     ) {
@@ -67,6 +68,13 @@ public class TrainingProgramExerciseService {
         if (exerciseOrder == null || exerciseOrder < 1) {
             throw new ValidationException(
                     "Exercise order must be greater than 0"
+            );
+        }
+
+        if (targetRir != null
+                && (targetRir < 0 || targetRir > 4)) {
+            throw new ValidationException(
+                    "Target RIR must be between 0 and 4"
             );
         }
 
@@ -90,6 +98,7 @@ public class TrainingProgramExerciseService {
                         exerciseOrder,
                         plannedSets,
                         plannedReps,
+                        targetRir,
                         restSeconds
                 );
 
@@ -151,7 +160,6 @@ public class TrainingProgramExerciseService {
         );
     }
 
-
     public List<TrainingProgramExerciseDetailsDTO> getExercisesForProgram(
             Integer trainingProgramId,
             Integer authenticatedUserId
@@ -188,6 +196,7 @@ public class TrainingProgramExerciseService {
                         entity.getOrderIndex(),
                         entity.getPlannedSets(),
                         entity.getPlannedReps(),
+                        entity.getTargetRir(),
                         entity.getRestSeconds(),
                         entity.getExercise().getBodyParts()
                                 .stream()
@@ -200,7 +209,6 @@ public class TrainingProgramExerciseService {
                 ))
                 .toList();
     }
-
 
     private void verifyProgramOwnership(
             TrainingProgram trainingProgram,
@@ -238,6 +246,7 @@ public class TrainingProgramExerciseService {
                 entity.getOrderIndex(),
                 entity.getPlannedSets(),
                 entity.getPlannedReps(),
+                entity.getTargetRir(),
                 entity.getRestSeconds()
         );
     }
