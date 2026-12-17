@@ -10,6 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 
 @Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
