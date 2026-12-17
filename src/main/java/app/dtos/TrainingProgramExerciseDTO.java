@@ -13,5 +13,6 @@ public class TrainingProgramExerciseDTO {
     private Integer exerciseOrder;
     private Integer plannedSets;
     private Integer plannedReps;
+    private Integer targetRir;
     private Integer restSeconds;
 }

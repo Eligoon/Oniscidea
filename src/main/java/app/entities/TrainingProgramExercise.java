@@ -34,6 +34,7 @@ public class TrainingProgramExercise {
 
     private Integer plannedSets;
     private Integer plannedReps;
+    private Integer targetRir;
     private Integer restSeconds;
 
     public TrainingProgramExercise(
@@ -42,6 +43,7 @@ public class TrainingProgramExercise {
             int orderIndex,
             Integer plannedSets,
             Integer plannedReps,
+            Integer targetRir,
             Integer restSeconds
     ) {
         this.trainingProgram = trainingProgram;
@@ -49,6 +51,7 @@ public class TrainingProgramExercise {
         this.orderIndex = orderIndex;
         this.plannedSets = plannedSets;
         this.plannedReps = plannedReps;
+        this.targetRir = targetRir;
         this.restSeconds = restSeconds;
     }
 

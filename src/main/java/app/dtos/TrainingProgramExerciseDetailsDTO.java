@@ -17,6 +17,7 @@ public class TrainingProgramExerciseDetailsDTO {
     private Integer exerciseOrder;
     private Integer plannedSets;
     private Integer plannedReps;
+    private Integer targetRir;
     private Integer restSeconds;
     private List<BodyPartDTO> bodyParts;
 }
