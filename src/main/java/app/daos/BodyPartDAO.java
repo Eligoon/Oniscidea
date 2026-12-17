@@ -1,6 +1,7 @@
 package app.daos;
 
 import app.entities.BodyPart;
+import app.entities.Exercise;
 import app.exceptions.DatabaseException;
 import app.exceptions.ResourceNotFoundException;
 import app.exceptions.ValidationException;
@@ -10,6 +11,8 @@ import jakarta.persistence.PersistenceException;
 import jakarta.persistence.TypedQuery;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 public class BodyPartDAO implements IDAO<BodyPart, Integer> {
 
@@ -38,8 +41,7 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Create body part failed",
-                        e
+                        "Create body part failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -74,8 +76,7 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
 
             } catch (PersistenceException e) {
                 throw new DatabaseException(
-                        "Get body part failed",
-                        e
+                        "Get body part failed", e
                 );
             }
         }
@@ -95,8 +96,7 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
 
             } catch (PersistenceException e) {
                 throw new DatabaseException(
-                        "Get body parts failed",
-                        e
+                        "Get body parts failed", e
                 );
             }
         }
@@ -134,8 +134,7 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Update body part failed",
-                        e
+                        "Update body part failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -179,8 +178,7 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Delete body part failed",
-                        e
+                        "Delete body part failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -193,5 +191,95 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
         }
 
         return true;
+    }
+
+    public void synchronizePredefined(
+            Map<String, String> predefinedBodyParts,
+            Set<String> obsoleteBodyParts
+    ) {
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+
+            try {
+                // Create missing body parts and update existing colours.
+                for (Map.Entry<String, String> entry
+                        : predefinedBodyParts.entrySet()) {
+
+                    List<BodyPart> results = em.createQuery(
+                                    "SELECT b FROM BodyPart b " +
+                                            "WHERE LOWER(b.name) = LOWER(:name)",
+                                    BodyPart.class
+                            )
+                            .setParameter("name", entry.getKey())
+                            .getResultList();
+
+                    if (results.isEmpty()) {
+                        em.persist(
+                                new BodyPart(
+                                        entry.getKey(),
+                                        entry.getValue()
+                                )
+                        );
+                    } else {
+                        BodyPart existing = results.get(0);
+                        existing.setColor(entry.getValue());
+                    }
+                }
+
+                // Delete only the known obsolete predefined categories.
+                for (String obsoleteName : obsoleteBodyParts) {
+
+                    List<BodyPart> results = em.createQuery(
+                                    "SELECT b FROM BodyPart b " +
+                                            "WHERE LOWER(b.name) = LOWER(:name)",
+                                    BodyPart.class
+                            )
+                            .setParameter("name", obsoleteName)
+                            .getResultList();
+
+                    for (BodyPart bodyPart : results) {
+
+                        // Find every exercise using this body part.
+                        List<Exercise> exercises = em.createQuery(
+                                        "SELECT DISTINCT e FROM Exercise e " +
+                                                "JOIN e.bodyParts b " +
+                                                "WHERE b.id = :bodyPartId",
+                                        Exercise.class
+                                )
+                                .setParameter(
+                                        "bodyPartId",
+                                        bodyPart.getId()
+                                )
+                                .getResultList();
+
+                        // Remove the association from the owning side.
+                        for (Exercise exercise : exercises) {
+                            exercise.removeBodyPart(bodyPart);
+                        }
+
+                        em.remove(bodyPart);
+                    }
+                }
+
+                em.getTransaction().commit();
+
+            } catch (PersistenceException e) {
+                if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
+
+                throw new DatabaseException(
+                        "Synchronise predefined body parts failed",
+                        e
+                );
+
+            } catch (RuntimeException e) {
+                if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
+
+                throw e;
+            }
+        }
     }
 }

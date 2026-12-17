@@ -1,4 +1,3 @@
-
 package app;
 
 import app.config.BodyPartSeeder;
@@ -13,8 +12,6 @@ import io.javalin.Javalin;
 import jakarta.persistence.EntityManagerFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import app.services.JwtService;
-import app.services.JwtAuthentication;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 public class Main {
@@ -27,16 +24,22 @@ public class Main {
         EntityManagerFactory emf =
                 HibernateConfig.getEntityManagerFactory();
 
+        // DAOs used for seeding
         BodyPartDAO bodyPartDAO = new BodyPartDAO(emf);
         ExerciseDAO exerciseDAO = new ExerciseDAO(emf);
 
+        // Seed body parts before exercises
         BodyPartSeeder.seed(bodyPartDAO);
         ExerciseSeeder.seed(exerciseDAO, bodyPartDAO);
 
+        // Start API after seeding
         createApp(emf).start(7070);
     }
 
     public static Javalin createApp(EntityManagerFactory emf) {
+
+        // Exercise DAO
+        ExerciseDAO exerciseDAO = new ExerciseDAO(emf);
 
         // User
         UserDAO userDAO =
@@ -93,9 +96,6 @@ public class Main {
         // TrainingProgramExercise
         TrainingProgramExerciseDAO trainingProgramExerciseDAO =
                 new TrainingProgramExerciseDAO(emf);
-
-        ExerciseDAO exerciseDAO =
-                new ExerciseDAO(emf);
 
         TrainingProgramExerciseService trainingProgramExerciseService =
                 new TrainingProgramExerciseService(
@@ -224,8 +224,10 @@ public class Main {
                     // CORS configuration: allow the local React frontend
                     config.bundledPlugins.enableCors(cors -> {
                         cors.addRule(it -> {
-                            it.allowHost("http://localhost:5173",
-                                    "https://oniscidea.dk");
+                            it.allowHost(
+                                    "http://localhost:5173",
+                                    "https://oniscidea.dk"
+                            );
                         });
                     });
 

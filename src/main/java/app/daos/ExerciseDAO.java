@@ -39,8 +39,7 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Create exercise failed",
-                        e
+                        "Create exercise failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -54,7 +53,6 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
 
         return exercise;
     }
-
 
     @Override
     public Exercise getById(Integer id) {
@@ -79,14 +77,17 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                     return results.get(0);
                 }
 
-                throw new ResourceNotFoundException("Exercise not found");
+                throw new ResourceNotFoundException(
+                        "Exercise not found"
+                );
 
             } catch (PersistenceException e) {
-                throw new DatabaseException("Get exercise failed", e);
+                throw new DatabaseException(
+                        "Get exercise failed", e
+                );
             }
         }
     }
-
 
     @Override
     public List<Exercise> getAll() {
@@ -102,8 +103,26 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
 
             } catch (PersistenceException e) {
                 throw new DatabaseException(
-                        "Get exercises failed",
-                        e
+                        "Get exercises failed", e
+                );
+            }
+        }
+    }
+
+    // Returns shared exercises with their body parts loaded.
+    public List<Exercise> getPredefinedExercises() {
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                return em.createQuery(
+                        "SELECT DISTINCT e FROM Exercise e " +
+                                "LEFT JOIN FETCH e.bodyParts " +
+                                "WHERE e.owner IS NULL",
+                        Exercise.class
+                ).getResultList();
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get predefined exercises failed", e
                 );
             }
         }
@@ -141,8 +160,7 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Update exercise failed",
-                        e
+                        "Update exercise failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -186,8 +204,7 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Delete exercise failed",
-                        e
+                        "Delete exercise failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -201,7 +218,6 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
 
         return true;
     }
-
 
     public List<Exercise> getAvailableExercises(Integer userId) {
         if (userId == null) {
@@ -223,13 +239,11 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
 
             } catch (PersistenceException e) {
                 throw new DatabaseException(
-                        "Get available exercises failed",
-                        e
+                        "Get available exercises failed", e
                 );
             }
         }
     }
-
 
     public Exercise updateOwned(
             Integer id,
@@ -280,8 +294,7 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Update exercise failed",
-                        e
+                        "Update exercise failed", e
                 );
 
             } catch (RuntimeException e) {
@@ -322,9 +335,9 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                     );
                 }
 
-                // Check whether the exercise is used in a training program.
                 Long usageCount = em.createQuery(
-                                "SELECT COUNT(tpe) FROM TrainingProgramExercise tpe " +
+                                "SELECT COUNT(tpe) " +
+                                        "FROM TrainingProgramExercise tpe " +
                                         "WHERE tpe.exercise.id = :exerciseId",
                                 Long.class
                         )
@@ -348,8 +361,7 @@ public class ExerciseDAO implements IDAO<Exercise, Integer> {
                 }
 
                 throw new DatabaseException(
-                        "Delete exercise failed",
-                        e
+                        "Delete exercise failed", e
                 );
 
             } catch (RuntimeException e) {

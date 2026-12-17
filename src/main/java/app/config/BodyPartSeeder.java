@@ -1,10 +1,10 @@
-
 package app.config;
 
 import app.daos.BodyPartDAO;
-import app.entities.BodyPart;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 public class BodyPartSeeder {
 
@@ -13,59 +13,48 @@ public class BodyPartSeeder {
 
     public static void seed(BodyPartDAO bodyPartDAO) {
 
-        Map<String, String> predefined = Map.ofEntries(
+        Map<String, String> predefined = new LinkedHashMap<>();
 
-                // PURPLE – Feet and ankles
-                Map.entry("Ankles", "#B455E0"),
-                Map.entry("Calves", "#7020A0"),
+        predefined.put("Ankles", "#B455E0");
+        predefined.put("Calves", "#7020A0");
+        predefined.put("Thigh", "#00A6FF");
+        predefined.put("Back-Thigh", "#0033CC");
+        predefined.put("Hamstrings", "#7B2CFF");
+        predefined.put("Glutes", "#4169E1");
+        predefined.put("Lower-back", "#00A84F");
+        predefined.put("Upper-Back", "#D6A500");
+        predefined.put("Core", "#006B35");
+        predefined.put("Abs", "#65E68A");
+        predefined.put("Chest", "#FFF000");
+        predefined.put("Neck", "#A00000");
+        predefined.put("Shoulders", "#FF3030");
+        predefined.put("Upper-Arm", "#FF8C00");
+        predefined.put("Forearm", "#D95700");
+        predefined.put("Hands", "#FFC078");
+        predefined.put("Cardio", "#FF69B4");
+        predefined.put("Balance", "#929AA3");
+        predefined.put("Strength", "#C49A6C");
+        predefined.put("Endurance", "#795548");
+        predefined.put("Stretch", "#00A896");
+        predefined.put("Pull", "#263746");
+        predefined.put("Push", "#FFFFFF");
+        predefined.put("Leg", "#001B5E");
 
-                // BLUE – Legs
-                Map.entry("Thigh", "#00A6FF"),
-                Map.entry("Back-Thigh", "#0033CC"),
-                Map.entry("Hamstrings", "#7B2CFF"),
-                Map.entry("Glutes", "#4169E1"),
-                Map.entry("Leg", "#001B5E"),
-
-                // GREEN – Lower torso
-                Map.entry("Lower-back", "#00A84F"),
-                Map.entry("Core", "#006B35"),
-                Map.entry("Abs", "#65E68A"),
-
-                // YELLOW – Upper torso
-                Map.entry("Upper-Back", "#D6A500"),
-                Map.entry("Chest", "#FFF000"),
-
-                // ORANGE – Arms and hands
-                Map.entry("Upper-Arm", "#FF8C00"),
-                Map.entry("Forearm", "#D95700"),
-                Map.entry("Hands", "#FFC078"),
-
-                // RED – Head and shoulders
-                Map.entry("Neck", "#A00000"),
-                Map.entry("Shoulders", "#FF3030"),
-
-                // TRAINING CATEGORIES
-                Map.entry("Cardio", "#FF69B4"),
-                Map.entry("Balance", "#929AA3"),
-                Map.entry("Strength", "#C49A6C"),
-                Map.entry("Endurance", "#795548"),
-                Map.entry("Stretch", "#00A896"),
-                Map.entry("Pull", "#263746"),
-                Map.entry("Push", "#FFFFFF")
+        // Old predefined categories that are no longer used.
+        Set<String> obsolete = Set.of(
+                "Head",
+                "Biceps",
+                "Triceps",
+                "Back",
+                "Obliques",
+                "Forearms",
+                "Quadriceps",
+                "Full Body"
         );
 
-        for (Map.Entry<String, String> entry : predefined.entrySet()) {
-
-            boolean exists = bodyPartDAO.getAll().stream()
-                    .anyMatch(bodyPart ->
-                            bodyPart.getName().equalsIgnoreCase(entry.getKey())
-                    );
-
-            if (!exists) {
-                bodyPartDAO.create(
-                        new BodyPart(entry.getKey(), entry.getValue())
-                );
-            }
-        }
+        bodyPartDAO.synchronizePredefined(
+                predefined,
+                obsolete
+        );
     }
 }
