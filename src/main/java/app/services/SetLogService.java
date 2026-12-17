@@ -60,9 +60,9 @@ public class SetLogService {
             );
         }
 
-        if (reps != null && reps < 0) {
+        if (rir != null && (rir < 0 || rir > 4)) {
             throw new ValidationException(
-                    "Reps cannot be negative"
+                    "RIR must be between 0 and 4"
             );
         }
 
