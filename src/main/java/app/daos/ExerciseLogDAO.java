@@ -104,6 +104,50 @@ public class ExerciseLogDAO implements IDAO<ExerciseLog, Integer> {
         }
     }
 
+    public List<ExerciseLog> getPreviousPerformances(
+            Integer exerciseId,
+            Integer trainingProgramId,
+            Integer currentSessionId
+    ) {
+        if (exerciseId == null
+                || trainingProgramId == null
+                || currentSessionId == null) {
+            throw new ValidationException(
+                    "Exercise, training program and session ids are required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                TypedQuery<ExerciseLog> query =
+                        em.createQuery(
+                                "SELECT DISTINCT l " +
+                                        "FROM ExerciseLog l " +
+                                        "JOIN FETCH l.trainingSession s " +
+                                        "LEFT JOIN FETCH l.sets " +
+                                        "WHERE l.exercise.id = :exerciseId " +
+                                        "AND s.trainingProgram.id = :programId " +
+                                        "AND s.completed = true " +
+                                        "AND s.id <> :currentSessionId " +
+                                        "ORDER BY s.trainingDate DESC, s.id DESC",
+                                ExerciseLog.class
+                        );
+
+                query.setParameter("exerciseId", exerciseId);
+                query.setParameter("programId", trainingProgramId);
+                query.setParameter("currentSessionId", currentSessionId);
+
+                return query.getResultList();
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get previous exercise performances failed",
+                        e
+                );
+            }
+        }
+    }
+
     @Override
     public ExerciseLog update(ExerciseLog log) {
         if (log == null || log.getId() == null) {
