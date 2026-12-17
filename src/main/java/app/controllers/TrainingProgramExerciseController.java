@@ -1,11 +1,11 @@
-
 package app.controllers;
 
 import app.dtos.TrainingProgramExerciseDTO;
+import app.dtos.TrainingProgramExerciseDetailsDTO;
 import app.services.TrainingProgramExerciseService;
 import io.javalin.http.Context;
+
 import java.util.List;
-import app.dtos.TrainingProgramExerciseDetailsDTO;
 
 public class TrainingProgramExerciseController {
 
@@ -37,9 +37,7 @@ public class TrainingProgramExerciseController {
 
     public void addExercise(Context ctx) {
         Integer trainingProgramId =
-                Integer.parseInt(
-                        ctx.pathParam("id")
-                );
+                Integer.parseInt(ctx.pathParam("id"));
 
         Integer authenticatedUserId =
                 ctx.attribute("authenticatedUserId");
@@ -56,6 +54,7 @@ public class TrainingProgramExerciseController {
                         request.getExerciseOrder(),
                         request.getPlannedSets(),
                         request.getPlannedReps(),
+                        request.getTargetRir(),
                         request.getRestSeconds(),
                         authenticatedUserId
                 );
@@ -65,14 +64,10 @@ public class TrainingProgramExerciseController {
 
     public void deleteExercise(Context ctx) {
         Integer trainingProgramId =
-                Integer.parseInt(
-                        ctx.pathParam("id")
-                );
+                Integer.parseInt(ctx.pathParam("id"));
 
         Integer exerciseId =
-                Integer.parseInt(
-                        ctx.pathParam("exerciseId")
-                );
+                Integer.parseInt(ctx.pathParam("exerciseId"));
 
         Integer authenticatedUserId =
                 ctx.attribute("authenticatedUserId");
