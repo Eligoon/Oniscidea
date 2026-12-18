@@ -549,6 +549,11 @@ public class Main {
                             exerciseLogController::getById
                     );
 
+                    config.routes.get(
+                            "/api/training-sessions/{id}/logs",
+                            exerciseLogController::getByTrainingSession
+                    );
+
                     // RIR recommendation
                     config.routes.get(
                             "/api/exercise-logs/{id}/rir-recommendation",
@@ -564,6 +569,11 @@ public class Main {
                     config.routes.get(
                             "/api/set-logs/{id}",
                             setLogController::getById
+                    );
+
+                    config.routes.get(
+                            "/api/exercise-logs/{id}/sets",
+                            setLogController::getByExerciseLog
                     );
 
                     // Notes
