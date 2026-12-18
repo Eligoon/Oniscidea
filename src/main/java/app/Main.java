@@ -576,6 +576,16 @@ public class Main {
                             setLogController::getByExerciseLog
                     );
 
+                    config.routes.put(
+                            "/api/set-logs/{id}",
+                            setLogController::update
+                    );
+
+                    config.routes.delete(
+                            "/api/set-logs/{id}",
+                            setLogController::delete
+                    );
+
                     // Notes
                     config.routes.post(
                             "/api/notes",
