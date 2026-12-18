@@ -1,4 +1,3 @@
-
 package app.services;
 
 import app.daos.ExerciseLogDAO;
@@ -56,24 +55,7 @@ public class SetLogService {
             );
         }
 
-        if (setNumber == null || setNumber < 1) {
-            throw new ValidationException(
-                    "Set number must be greater than 0"
-            );
-        }
-
-        if (rir != null && (rir < 0 || rir > 4)) {
-            throw new ValidationException(
-                    "RIR must be between 0 and 4"
-            );
-        }
-
-        if (weight != null && weight < 0) {
-            throw new ValidationException(
-                    "Weight cannot be negative"
-            );
-        }
-
+        validateSetDetails(setNumber, weight, rir);
 
         ExerciseLog exerciseLog =
                 exerciseLogDAO.getById(exerciseLogId);
@@ -88,18 +70,16 @@ public class SetLogService {
                 authenticatedUserId
         );
 
-        SetLog setLog =
-                new SetLog(
-                        exerciseLog,
-                        setNumber,
-                        weight,
-                        reps,
-                        rir,
-                        completed
-                );
+        SetLog setLog = new SetLog(
+                exerciseLog,
+                setNumber,
+                weight,
+                reps,
+                rir,
+                completed
+        );
 
-        SetLog created =
-                setLogDAO.create(setLog);
+        SetLog created = setLogDAO.create(setLog);
 
         return toDTO(created);
     }
@@ -116,27 +96,15 @@ public class SetLogService {
             );
         }
 
-        SetLog setLog =
-                setLogDAO.getById(id);
+        SetLog setLog = setLogDAO.getById(id);
 
-        ExerciseLog exerciseLog =
-                exerciseLogDAO.getById(
-                        setLog.getExerciseLog().getId()
-                );
-
-        TrainingSession trainingSession =
-                trainingSessionDAO.getById(
-                        exerciseLog.getTrainingSession().getId()
-                );
-
-        ensureSessionOwnership(
-                trainingSession,
+        verifySetLogOwnership(
+                setLog,
                 authenticatedUserId
         );
 
         return toDTO(setLog);
     }
-
 
     public List<SetLogDTO> getSetLogsForExercise(
             Integer exerciseLogId,
@@ -170,6 +138,110 @@ public class SetLogService {
                 .toList();
     }
 
+    public SetLogDTO updateSetLog(
+            Integer id,
+            Integer setNumber,
+            Double weight,
+            Integer reps,
+            Integer rir,
+            boolean completed,
+            Integer authenticatedUserId
+    ) {
+        requireAuthenticatedUser(authenticatedUserId);
+
+        if (id == null) {
+            throw new ValidationException(
+                    "Set log id is required"
+            );
+        }
+
+        validateSetDetails(setNumber, weight, rir);
+
+        SetLog existingSetLog =
+                setLogDAO.getById(id);
+
+        verifySetLogOwnership(
+                existingSetLog,
+                authenticatedUserId
+        );
+
+        existingSetLog.setSetNumber(setNumber);
+        existingSetLog.setWeight(weight);
+        existingSetLog.setReps(reps);
+        existingSetLog.setRir(rir);
+        existingSetLog.setCompleted(completed);
+
+        SetLog updated =
+                setLogDAO.update(existingSetLog);
+
+        return toDTO(updated);
+    }
+
+    public void deleteSetLog(
+            Integer id,
+            Integer authenticatedUserId
+    ) {
+        requireAuthenticatedUser(authenticatedUserId);
+
+        if (id == null) {
+            throw new ValidationException(
+                    "Set log id is required"
+            );
+        }
+
+        SetLog setLog = setLogDAO.getById(id);
+
+        verifySetLogOwnership(
+                setLog,
+                authenticatedUserId
+        );
+
+        setLogDAO.delete(id);
+    }
+
+    private void validateSetDetails(
+            Integer setNumber,
+            Double weight,
+            Integer rir
+    ) {
+        if (setNumber == null || setNumber < 1) {
+            throw new ValidationException(
+                    "Set number must be greater than 0"
+            );
+        }
+
+        if (weight != null && weight < 0) {
+            throw new ValidationException(
+                    "Weight cannot be negative"
+            );
+        }
+
+        if (rir != null && (rir < 0 || rir > 4)) {
+            throw new ValidationException(
+                    "RIR must be between 0 and 4"
+            );
+        }
+    }
+
+    private void verifySetLogOwnership(
+            SetLog setLog,
+            Integer authenticatedUserId
+    ) {
+        ExerciseLog exerciseLog =
+                exerciseLogDAO.getById(
+                        setLog.getExerciseLog().getId()
+                );
+
+        TrainingSession trainingSession =
+                trainingSessionDAO.getById(
+                        exerciseLog.getTrainingSession().getId()
+                );
+
+        ensureSessionOwnership(
+                trainingSession,
+                authenticatedUserId
+        );
+    }
 
     private void ensureSessionOwnership(
             TrainingSession session,
