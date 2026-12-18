@@ -56,6 +56,7 @@ public class TrainingProgramExerciseController {
                         request.getPlannedReps(),
                         request.getTargetRir(),
                         request.getRestSeconds(),
+                        request.getPlannedWeight(),
                         authenticatedUserId
                 );
 

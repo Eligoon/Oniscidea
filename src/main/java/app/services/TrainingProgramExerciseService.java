@@ -51,6 +51,7 @@ public class TrainingProgramExerciseService {
             Integer plannedReps,
             Integer targetRir,
             Integer restSeconds,
+            Double plannedWeight,
             Integer authenticatedUserId
     ) {
         if (trainingProgramId == null) {
@@ -78,6 +79,12 @@ public class TrainingProgramExerciseService {
             );
         }
 
+        if (plannedWeight != null && plannedWeight < 1.0) {
+            throw new ValidationException(
+                    "Planned weight must be at least 1 kg"
+            );
+        }
+
         TrainingProgram trainingProgram =
                 trainingProgramDAO.getById(
                         trainingProgramId
@@ -101,6 +108,12 @@ public class TrainingProgramExerciseService {
                         targetRir,
                         restSeconds
                 );
+
+        if (plannedWeight != null) {
+            trainingProgramExercise.updatePlannedWeight(
+                    plannedWeight
+            );
+        }
 
         TrainingProgramExercise created =
                 trainingProgramExerciseDAO.create(
