@@ -203,6 +203,20 @@ public class Main {
                         setLogService
                 );
 
+        // RIR Recommendation
+        RirRecommendationService rirRecommendationService =
+                new RirRecommendationService(
+                        exerciseLogDAO,
+                        trainingProgramExerciseDAO,
+                        trainingCalendarDAO,
+                        profileDAO
+                );
+
+        RirRecommendationController rirRecommendationController =
+                new RirRecommendationController(
+                        rirRecommendationService
+                );
+
         // Note
         NoteDAO noteDAO =
                 new NoteDAO(emf);
@@ -533,6 +547,12 @@ public class Main {
                     config.routes.get(
                             "/api/exercise-logs/{id}",
                             exerciseLogController::getById
+                    );
+
+                    // RIR recommendation
+                    config.routes.get(
+                            "/api/exercise-logs/{id}/rir-recommendation",
+                            rirRecommendationController::getRecommendation
                     );
 
                     // Set logs
