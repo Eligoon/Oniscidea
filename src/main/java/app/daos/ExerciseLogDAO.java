@@ -83,6 +83,47 @@ public class ExerciseLogDAO implements IDAO<ExerciseLog, Integer> {
         }
     }
 
+    public ExerciseLog getByIdWithSets(Integer id) {
+        if (id == null) {
+            throw new ValidationException(
+                    "Exercise log id is required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                TypedQuery<ExerciseLog> query =
+                        em.createQuery(
+                                "SELECT DISTINCT l " +
+                                        "FROM ExerciseLog l " +
+                                        "JOIN FETCH l.trainingSession s " +
+                                        "JOIN FETCH l.exercise e " +
+                                        "LEFT JOIN FETCH l.sets " +
+                                        "WHERE l.id = :id",
+                                ExerciseLog.class
+                        );
+
+                query.setParameter("id", id);
+
+                List<ExerciseLog> results = query.getResultList();
+
+                if (results.isEmpty()) {
+                    throw new ResourceNotFoundException(
+                            "Exercise log not found"
+                    );
+                }
+
+                return results.get(0);
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get exercise log with sets failed",
+                        e
+                );
+            }
+        }
+    }
+
     @Override
     public List<ExerciseLog> getAll() {
         try (EntityManager em = emf.createEntityManager()) {
