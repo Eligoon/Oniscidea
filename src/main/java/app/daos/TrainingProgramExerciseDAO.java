@@ -144,6 +144,50 @@ public class TrainingProgramExerciseDAO
         }
     }
 
+    public TrainingProgramExercise getByProgramAndExercise(
+            Integer trainingProgramId,
+            Integer exerciseId
+    ) {
+        if (trainingProgramId == null || exerciseId == null) {
+            throw new ValidationException(
+                    "Training program id and exercise id are required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                TypedQuery<TrainingProgramExercise> query =
+                        em.createQuery(
+                                "SELECT tpe " +
+                                        "FROM TrainingProgramExercise tpe " +
+                                        "WHERE tpe.trainingProgram.id = :programId " +
+                                        "AND tpe.exercise.id = :exerciseId",
+                                TrainingProgramExercise.class
+                        );
+
+                query.setParameter("programId", trainingProgramId);
+                query.setParameter("exerciseId", exerciseId);
+
+                List<TrainingProgramExercise> results =
+                        query.getResultList();
+
+                if (results.isEmpty()) {
+                    throw new ResourceNotFoundException(
+                            "Exercise not found in training program"
+                    );
+                }
+
+                return results.get(0);
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get training program exercise failed",
+                        e
+                );
+            }
+        }
+    }
+
 
     @Override
     public TrainingProgramExercise update(
