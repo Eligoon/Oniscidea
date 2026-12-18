@@ -83,6 +83,39 @@ public class SetLogDAO implements IDAO<SetLog, Integer> {
         }
     }
 
+
+    public List<SetLog> getByExerciseLogId(Integer exerciseLogId) {
+        if (exerciseLogId == null) {
+            throw new ValidationException(
+                    "Exercise log id is required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                TypedQuery<SetLog> query =
+                        em.createQuery(
+                                "SELECT s " +
+                                        "FROM SetLog s " +
+                                        "WHERE s.exerciseLog.id = :exerciseLogId " +
+                                        "ORDER BY s.setNumber",
+                                SetLog.class
+                        );
+
+                query.setParameter("exerciseLogId", exerciseLogId);
+
+                return query.getResultList();
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get set logs for exercise failed",
+                        e
+                );
+            }
+        }
+    }
+
+
     @Override
     public List<SetLog> getAll() {
         try (EntityManager em = emf.createEntityManager()) {
