@@ -103,7 +103,6 @@ public class ExerciseLogService {
         return toDTO(exerciseLog);
     }
 
-
     public List<ExerciseLogDTO> getExerciseLogsForSession(
             Integer trainingSessionId,
             Integer authenticatedUserId
@@ -119,7 +118,10 @@ public class ExerciseLogService {
         TrainingSession session =
                 trainingSessionDAO.getById(trainingSessionId);
 
-        ensureSessionOwnership(session, authenticatedUserId);
+        ensureSessionOwnership(
+                session,
+                authenticatedUserId
+        );
 
         return exerciseLogDAO
                 .getByTrainingSessionId(trainingSessionId)
@@ -127,7 +129,6 @@ public class ExerciseLogService {
                 .map(this::toDTO)
                 .toList();
     }
-
 
     private void ensureSessionOwnership(
             TrainingSession session,
