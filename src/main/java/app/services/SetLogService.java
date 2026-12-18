@@ -15,6 +15,8 @@ import app.entities.TrainingSession;
 import app.exceptions.ApiException;
 import app.exceptions.ValidationException;
 
+import java.util.List;
+
 public class SetLogService {
 
     private final SetLogDAO setLogDAO;
@@ -134,6 +136,40 @@ public class SetLogService {
 
         return toDTO(setLog);
     }
+
+
+    public List<SetLogDTO> getSetLogsForExercise(
+            Integer exerciseLogId,
+            Integer authenticatedUserId
+    ) {
+        requireAuthenticatedUser(authenticatedUserId);
+
+        if (exerciseLogId == null) {
+            throw new ValidationException(
+                    "Exercise log id is required"
+            );
+        }
+
+        ExerciseLog exerciseLog =
+                exerciseLogDAO.getById(exerciseLogId);
+
+        TrainingSession trainingSession =
+                trainingSessionDAO.getById(
+                        exerciseLog.getTrainingSession().getId()
+                );
+
+        ensureSessionOwnership(
+                trainingSession,
+                authenticatedUserId
+        );
+
+        return setLogDAO
+                .getByExerciseLogId(exerciseLogId)
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
 
     private void ensureSessionOwnership(
             TrainingSession session,
