@@ -5,6 +5,8 @@ import app.dtos.SetLogDTO;
 import app.services.SetLogService;
 import io.javalin.http.Context;
 
+import java.util.List;
+
 public class SetLogController {
 
     private final SetLogService setLogService;
@@ -62,4 +64,23 @@ public class SetLogController {
 
         ctx.json(setLog);
     }
+
+
+    public void getByExerciseLog(Context ctx) {
+
+        Integer authenticatedUserId =
+                ctx.attribute("authenticatedUserId");
+
+        Integer exerciseLogId =
+                Integer.parseInt(ctx.pathParam("id"));
+
+        List<SetLogDTO> setLogs =
+                setLogService.getSetLogsForExercise(
+                        exerciseLogId,
+                        authenticatedUserId
+                );
+
+        ctx.json(setLogs);
+    }
+
 }

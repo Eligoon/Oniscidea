@@ -4,6 +4,8 @@ import app.dtos.ExerciseLogDTO;
 import app.services.ExerciseLogService;
 import io.javalin.http.Context;
 
+import java.util.List;
+
 public class ExerciseLogController {
 
     private final ExerciseLogService exerciseLogService;
@@ -57,4 +59,23 @@ public class ExerciseLogController {
 
         ctx.json(exerciseLog);
     }
+
+
+    public void getByTrainingSession(Context ctx) {
+
+        Integer authenticatedUserId =
+                ctx.attribute("authenticatedUserId");
+
+        Integer trainingSessionId =
+                Integer.parseInt(ctx.pathParam("id"));
+
+        List<ExerciseLogDTO> exerciseLogs =
+                exerciseLogService.getExerciseLogsForSession(
+                        trainingSessionId,
+                        authenticatedUserId
+                );
+
+        ctx.json(exerciseLogs);
+    }
+
 }
