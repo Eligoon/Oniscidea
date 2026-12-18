@@ -449,6 +449,11 @@ public class Main {
                             trainingProgramExerciseController::deleteExercise
                     );
 
+                    config.routes.put(
+                            "/api/training-programs/{id}/exercises/{exerciseId}/planned-weight",
+                            trainingProgramExerciseController::acceptRecommendedWeight
+                    );
+
                     // Training sessions
                     config.routes.post(
                             "/api/training-sessions",
