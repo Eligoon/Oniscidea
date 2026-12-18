@@ -72,11 +72,6 @@ public class SetLogService {
             );
         }
 
-        if (rir != null && rir < 0) {
-            throw new ValidationException(
-                    "RIR cannot be negative"
-            );
-        }
 
         ExerciseLog exerciseLog =
                 exerciseLogDAO.getById(exerciseLogId);
