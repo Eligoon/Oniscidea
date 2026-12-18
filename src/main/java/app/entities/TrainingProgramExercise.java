@@ -37,6 +37,8 @@ public class TrainingProgramExercise {
     private Integer targetRir;
     private Integer restSeconds;
 
+    private Double plannedWeight;
+
     public TrainingProgramExercise(
             TrainingProgram trainingProgram,
             Exercise exercise,
@@ -53,6 +55,16 @@ public class TrainingProgramExercise {
         this.plannedReps = plannedReps;
         this.targetRir = targetRir;
         this.restSeconds = restSeconds;
+    }
+
+    public void updatePlannedWeight(Double plannedWeight) {
+        if (plannedWeight == null || plannedWeight < 1.0) {
+            throw new IllegalArgumentException(
+                    "Planned weight must be at least 1 kg"
+            );
+        }
+
+        this.plannedWeight = plannedWeight;
     }
 
     @Override

@@ -7,6 +7,7 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class TrainingProgramExerciseDTO {
+
     private Integer id;
     private Integer trainingProgramId;
     private Integer exerciseId;
@@ -15,4 +16,5 @@ public class TrainingProgramExerciseDTO {
     private Integer plannedReps;
     private Integer targetRir;
     private Integer restSeconds;
+    private Double plannedWeight;
 }

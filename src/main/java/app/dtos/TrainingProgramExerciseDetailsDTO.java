@@ -9,6 +9,7 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 public class TrainingProgramExerciseDetailsDTO {
+
     private Integer id;
     private Integer trainingProgramId;
     private Integer exerciseId;
@@ -20,4 +21,5 @@ public class TrainingProgramExerciseDetailsDTO {
     private Integer targetRir;
     private Integer restSeconds;
     private List<BodyPartDTO> bodyParts;
+    private Double plannedWeight;
 }
