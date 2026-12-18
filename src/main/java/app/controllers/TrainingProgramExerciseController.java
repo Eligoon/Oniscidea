@@ -80,4 +80,28 @@ public class TrainingProgramExerciseController {
 
         ctx.status(204);
     }
+
+    public void acceptRecommendedWeight(Context ctx) {
+        Integer trainingProgramId =
+                Integer.parseInt(ctx.pathParam("id"));
+
+        Integer exerciseId =
+                Integer.parseInt(ctx.pathParam("exerciseId"));
+
+        Integer authenticatedUserId =
+                ctx.attribute("authenticatedUserId");
+
+        TrainingProgramExerciseDTO request =
+                ctx.bodyAsClass(TrainingProgramExerciseDTO.class);
+
+        TrainingProgramExerciseDTO result =
+                trainingProgramExerciseService.acceptRecommendedWeight(
+                        trainingProgramId,
+                        exerciseId,
+                        request.getPlannedWeight(),
+                        authenticatedUserId
+                );
+
+        ctx.json(result);
+    }
 }
