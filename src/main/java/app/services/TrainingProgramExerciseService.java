@@ -205,7 +205,8 @@ public class TrainingProgramExerciseService {
                                         bodyPart.getName(),
                                         bodyPart.getColor()
                                 ))
-                                .toList()
+                                .toList(),
+                        entity.getPlannedWeight()
                 ))
                 .toList();
     }
@@ -236,6 +237,50 @@ public class TrainingProgramExerciseService {
         }
     }
 
+    public TrainingProgramExerciseDTO acceptRecommendedWeight(
+            Integer trainingProgramId,
+            Integer exerciseId,
+            Double recommendedWeight,
+            Integer authenticatedUserId
+    ) {
+        if (trainingProgramId == null || exerciseId == null) {
+            throw new ValidationException(
+                    "Training program id and exercise id are required"
+            );
+        }
+
+        if (recommendedWeight == null || recommendedWeight < 1.0) {
+            throw new ValidationException(
+                    "Recommended weight must be at least 1 kg"
+            );
+        }
+
+        TrainingProgram trainingProgram =
+                trainingProgramDAO.getById(trainingProgramId);
+
+        verifyProgramOwnership(
+                trainingProgram,
+                authenticatedUserId
+        );
+
+        TrainingProgramExercise trainingProgramExercise =
+                trainingProgramExerciseDAO.getByProgramAndExercise(
+                        trainingProgramId,
+                        exerciseId
+                );
+
+        trainingProgramExercise.updatePlannedWeight(
+                recommendedWeight
+        );
+
+        TrainingProgramExercise updated =
+                trainingProgramExerciseDAO.update(
+                        trainingProgramExercise
+                );
+
+        return toDTO(updated);
+    }
+
     private TrainingProgramExerciseDTO toDTO(
             TrainingProgramExercise entity
     ) {
@@ -247,7 +292,8 @@ public class TrainingProgramExerciseService {
                 entity.getPlannedSets(),
                 entity.getPlannedReps(),
                 entity.getTargetRir(),
-                entity.getRestSeconds()
+                entity.getRestSeconds(),
+                entity.getPlannedWeight()
         );
     }
 }
