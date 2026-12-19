@@ -187,20 +187,26 @@ public class TrainingSessionService {
             );
         }
 
+        LocalDate generationFrom = from.isBefore(LocalDate.now())
+                ? LocalDate.now()
+                : from;
+
         // Generate missing occurrences only for calendars
         // owned by the authenticated user.
-        for (TrainingCalendar calendar :
-                trainingCalendarDAO.getAll()) {
+        if (!generationFrom.isAfter(to)) {
+            for (TrainingCalendar calendar :
+                    trainingCalendarDAO.getAll()) {
 
-            if (isCalendarOwnedByUser(
-                    calendar,
-                    authenticatedUserId
-            )) {
-                trainingSessionSeriesDAO.generateOccurrences(
-                        calendar.getId(),
-                        from,
-                        to
-                );
+                if (isCalendarOwnedByUser(
+                        calendar,
+                        authenticatedUserId
+                )) {
+                    trainingSessionSeriesDAO.generateOccurrences(
+                            calendar.getId(),
+                            generationFrom,
+                            to
+                    );
+                }
             }
         }
 
