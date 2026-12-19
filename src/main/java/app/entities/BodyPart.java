@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.Set;
 
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -52,6 +51,10 @@ public class BodyPart {
 
     public BodyPart(String name, String color) {
         this.name = name;
+        this.color = color;
+    }
+
+    public void updateColor(String color) {
         this.color = color;
     }
 

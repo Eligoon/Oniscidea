@@ -165,11 +165,13 @@ public class SetLogService {
                 authenticatedUserId
         );
 
-        existingSetLog.setSetNumber(setNumber);
-        existingSetLog.setWeight(weight);
-        existingSetLog.setReps(reps);
-        existingSetLog.setRir(rir);
-        existingSetLog.setCompleted(completed);
+        existingSetLog.update(
+                setNumber,
+                weight,
+                reps,
+                rir,
+                completed
+        );
 
         SetLog updated =
                 setLogDAO.update(existingSetLog);

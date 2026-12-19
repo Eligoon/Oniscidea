@@ -222,7 +222,7 @@ public class BodyPartDAO implements IDAO<BodyPart, Integer> {
                         );
                     } else {
                         BodyPart existing = results.get(0);
-                        existing.setColor(entry.getValue());
+                        existing.updateColor(entry.getValue());
                     }
                 }
 

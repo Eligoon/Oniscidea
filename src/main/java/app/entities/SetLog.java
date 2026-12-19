@@ -7,7 +7,6 @@ import org.hibernate.proxy.HibernateProxy;
 import java.util.Objects;
 
 @Getter
-@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -46,6 +45,20 @@ public class SetLog {
             boolean completed
     ) {
         this.exerciseLog = exerciseLog;
+        this.setNumber = setNumber;
+        this.weight = weight;
+        this.reps = reps;
+        this.rir = rir;
+        this.completed = completed;
+    }
+
+    public void update(
+            int setNumber,
+            Double weight,
+            Integer reps,
+            Integer rir,
+            boolean completed
+    ) {
         this.setNumber = setNumber;
         this.weight = weight;
         this.reps = reps;
