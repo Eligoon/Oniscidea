@@ -154,6 +154,8 @@ Authorization: Bearer <token>
 
 The `repeatWeekly` and `recurrenceEndDate` fields are optional. When `repeatWeekly` is true, the session starts a weekly recurring series. The end date is optional; when omitted, the series continues until manually stopped.
 
+A recurring series can also be edited from a selected occurrence onward. Changes apply to the selected and future uncompleted occurrences, while completed sessions retain their original details and workout logs. When the date is changed, future occurrences are shifted by the same number of days.
+
 Recurring occurrences are generated when sessions are requested for a date range. Existing occurrences are not duplicated when the same range is requested again. Each occurrence is an independent training session with its own completion state, notes, and exercise logs.
 
 A recurring series can be stopped while retaining all existing sessions, or stopped while removing future uncompleted sessions. Completed sessions and their exercise logs are preserved.
