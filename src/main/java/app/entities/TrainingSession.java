@@ -155,6 +155,26 @@ public class TrainingSession {
         this.trainingProgram = trainingProgram;
     }
 
+    public void updateOccurrence(
+            LocalDate trainingDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            String notes,
+            TrainingCalendar calendar,
+            TrainingProgram trainingProgram
+    ) {
+        this.trainingDate = trainingDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.notes = notes;
+        this.calendar = calendar;
+        this.trainingProgram = trainingProgram;
+    }
+
+    public void updateSeriesOccurrenceDate(LocalDate seriesOccurrenceDate) {
+        this.seriesOccurrenceDate = seriesOccurrenceDate;
+    }
+
     @Override
     public final boolean equals(Object o) {
 

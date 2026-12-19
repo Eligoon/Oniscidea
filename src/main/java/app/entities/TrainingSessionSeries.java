@@ -58,6 +58,22 @@ public class TrainingSessionSeries {
         this.active = true;
     }
 
+    public void updateSchedule(
+            LocalDate startDate,
+            LocalDate endDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            TrainingCalendar calendar,
+            TrainingProgram trainingProgram
+    ) {
+        this.startDate = startDate;
+        this.endDate = endDate;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.calendar = calendar;
+        this.trainingProgram = trainingProgram;
+    }
+
     public void stop() {
         this.active = false;
     }

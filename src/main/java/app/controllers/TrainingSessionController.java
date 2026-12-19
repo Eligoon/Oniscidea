@@ -146,6 +146,7 @@ public class TrainingSessionController {
                         request.getTrainingProgramId(),
                         request.isCompleted(),
                         request.getNotes(),
+                        request.getEditScope(),
                         authenticatedUserId
                 );
 

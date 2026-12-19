@@ -255,6 +255,7 @@ public class TrainingSessionService {
             Integer trainingProgramId,
             boolean completed,
             String notes,
+            String editScope,
             Integer authenticatedUserId
     ) {
         requireAuthenticatedUser(authenticatedUserId);
@@ -272,6 +273,15 @@ public class TrainingSessionService {
                 calendarId,
                 trainingProgramId
         );
+
+        if (editScope != null
+                && !editScope.isBlank()
+                && !editScope.equals("THIS")
+                && !editScope.equals("THIS_AND_FUTURE")) {
+            throw new ValidationException(
+                    "Invalid training session edit scope"
+            );
+        }
 
         TrainingSession session =
                 trainingSessionDAO.getById(id);
@@ -302,6 +312,28 @@ public class TrainingSessionService {
             throw new ValidationException(
                     "Calendar and training program must belong to the same profile"
             );
+        }
+
+        if ("THIS_AND_FUTURE".equals(editScope)) {
+
+            if (session.getSeries() == null) {
+                throw new ValidationException(
+                        "This training session does not belong to a recurring series"
+                );
+            }
+
+            TrainingSession updated =
+                    trainingSessionSeriesDAO.updateThisAndFuture(
+                            id,
+                            trainingDate,
+                            startTime,
+                            endTime,
+                            notes,
+                            calendar,
+                            trainingProgram
+                    );
+
+            return toDTO(updated);
         }
 
         session.update(

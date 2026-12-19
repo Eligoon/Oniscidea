@@ -23,4 +23,31 @@ public class TrainingSessionDTO {
     private boolean repeatWeekly;
     private LocalDate recurrenceEndDate;
     private Integer seriesId;
+    private String editScope;
+
+    public TrainingSessionDTO(
+            Integer id,
+            Integer calendarId,
+            Integer trainingProgramId,
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime,
+            boolean completed,
+            String notes,
+            boolean repeatWeekly,
+            LocalDate recurrenceEndDate,
+            Integer seriesId
+    ) {
+        this.id = id;
+        this.calendarId = calendarId;
+        this.trainingProgramId = trainingProgramId;
+        this.date = date;
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.completed = completed;
+        this.notes = notes;
+        this.repeatWeekly = repeatWeekly;
+        this.recurrenceEndDate = recurrenceEndDate;
+        this.seriesId = seriesId;
+    }
 }
