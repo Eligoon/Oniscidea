@@ -4,51 +4,69 @@
 
 skinparam classAttributeIconSize 0
 
-Class Main {
+class Main {
   + main(String[] args)
 }
 
-Class User {
+class User {
   - id
   - name
   - email
-  - passwordHash
+  - password
+  - createdAt
+  - updatedAt
+  - deletedAt
 }
 
-Class Profile {
+class Profile {
   - id
   - name
   - user
+  - calendars
+  - trainingPrograms
+  - notes
+  - createdAt
+  - updatedAt
+  - deletedAt
 }
 
-Class TrainingCalendar {
+class TrainingCalendar {
   - id
   - name
   - profile
+  - trainingSessions
+  - createdAt
+  - updatedAt
+  - deletedAt
 }
 
-Class TrainingProgram {
+class TrainingProgram {
   - id
   - name
   - description
+  - profile
+  - exercises
+  - createdAt
+  - updatedAt
+  - deletedAt
 }
 
-Class TrainingSessionSeries {
+class TrainingSessionSeries {
   - id
+  - calendar
+  - trainingProgram
   - startDate
   - endDate
   - startTime
   - endTime
   - active
-  - calendar
-  - trainingProgram
   - createdAt
-  - updatedAt
+  - stoppedAt
 }
 
-Class TrainingSession {
+class TrainingSession {
   - id
-  - date
+  - trainingDate
   - startTime
   - endTime
   - completed
@@ -57,55 +75,53 @@ Class TrainingSession {
   - trainingProgram
   - series
   - seriesOccurrenceDate
+  - exerciseLogs
   - createdAt
   - updatedAt
   - deletedAt
 }
 
-Class BodyPart {
-  - id
-  - name
-  - color
-}
-
-Class Exercise {
-  - id
-  - name
-  - description
-}
-
-Class TrainingProgramExercise {
+class TrainingProgramExercise {
   - id
   - trainingProgram
   - exercise
   - orderIndex
   - plannedSets
   - plannedReps
+  - targetRir
+  - restSeconds
   - plannedWeight
-  - notes
 }
 
-Class TrainingNote {
+class Exercise {
   - id
-  - text
-  - trainingSession
+  - name
+  - description
+  - owner
+  - bodyParts
+  - createdAt
+  - updatedAt
+  - deletedAt
 }
 
-Class Note {
+class BodyPart {
   - id
-  - title
-  - text
-  - profile
+  - name
+  - color
+  - exercises
+  - createdAt
+  - updatedAt
+  - deletedAt
 }
 
-Class ExerciseLog {
+class ExerciseLog {
   - id
   - trainingSession
   - exercise
-  - notes
+  - sets
 }
 
-Class SetLog {
+class SetLog {
   - id
   - exerciseLog
   - setNumber
@@ -115,37 +131,46 @@ Class SetLog {
   - completed
 }
 
-' User and profile relationships
-User "1" -- "1..*" Profile : owns
+class Note {
+  - id
+  - title
+  - text
+  - profile
+  - createdAt
+  - updatedAt
+  - deletedAt
+}
+
+' User and profile
+User "1" -- "0..*" Profile : profiles
+
+' Optional exercise ownership
+User "0..1" -- "0..*" Exercise : owns
 
 ' Profile relationships
-Profile "1" -- "0..*" TrainingCalendar : has
-Profile "1" -- "0..*" TrainingProgram : has
-Profile "1" -- "0..*" Note : has
+Profile "1" -- "0..*" TrainingCalendar : calendars
+Profile "1" -- "0..*" TrainingProgram : trainingPrograms
+Profile "1" -- "0..*" Note : notes
 
-' Calendar and training session relationships
-TrainingCalendar "1" -- "0..*" TrainingSession : contains
-TrainingProgram "1" -- "0..*" TrainingSession : assigned to
+' Training calendar and sessions
+TrainingCalendar "1" -- "0..*" TrainingSession : trainingSessions
+TrainingProgram "1" -- "0..*" TrainingSession : assigned program
 
-' Recurring training session relationships
-TrainingCalendar "1" -- "0..*" TrainingSessionSeries : contains
-TrainingProgram "1" -- "0..*" TrainingSessionSeries : assigned to
-TrainingSessionSeries "1" -- "0..*" TrainingSession : generates
-TrainingSession "0..*" -- "0..1" TrainingSessionSeries : belongs to
+' Weekly recurring sessions
+TrainingCalendar "1" -- "0..*" TrainingSessionSeries : calendar
+TrainingProgram "1" -- "0..*" TrainingSessionSeries : trainingProgram
+TrainingSessionSeries "0..1" -- "0..*" TrainingSession : generates
 
-' Training program and exercise relationships
-TrainingProgram "1" -- "0..*" TrainingProgramExercise : contains
+' Training programs and exercises
+TrainingProgram "1" -- "0..*" TrainingProgramExercise : exercises
 Exercise "1" -- "0..*" TrainingProgramExercise : included in
 
-' Exercise and body part relationships
-Exercise "0..*" -- "0..*" BodyPart : targets
+' Exercises and body parts
+Exercise "0..*" -- "0..*" BodyPart : bodyParts
 
-' Exercise logging relationships
-TrainingSession "1" -- "0..*" ExerciseLog : contains
-Exercise "1" -- "0..*" ExerciseLog : performed as
-ExerciseLog "1" -- "0..*" SetLog : contains
-
-' Training notes
-TrainingSession "1" -- "0..*" TrainingNote : has
+' Exercise logs and sets
+TrainingSession "1" -- "0..*" ExerciseLog : exerciseLogs
+Exercise "1" -- "0..*" ExerciseLog : exercise
+ExerciseLog "1" -- "0..*" SetLog : sets
 
 @enduml
