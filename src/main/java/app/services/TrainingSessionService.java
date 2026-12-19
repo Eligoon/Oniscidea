@@ -1,15 +1,16 @@
-
 package app.services;
 
 import app.daos.ProfileDAO;
 import app.daos.TrainingCalendarDAO;
 import app.daos.TrainingProgramDAO;
 import app.daos.TrainingSessionDAO;
+import app.daos.TrainingSessionSeriesDAO;
 import app.dtos.TrainingSessionDTO;
 import app.entities.Profile;
 import app.entities.TrainingCalendar;
 import app.entities.TrainingProgram;
 import app.entities.TrainingSession;
+import app.entities.TrainingSessionSeries;
 import app.exceptions.ApiException;
 import app.exceptions.ValidationException;
 
@@ -23,17 +24,20 @@ public class TrainingSessionService {
     private final TrainingCalendarDAO trainingCalendarDAO;
     private final TrainingProgramDAO trainingProgramDAO;
     private final ProfileDAO profileDAO;
+    private final TrainingSessionSeriesDAO trainingSessionSeriesDAO;
 
     public TrainingSessionService(
             TrainingSessionDAO trainingSessionDAO,
             TrainingCalendarDAO trainingCalendarDAO,
             TrainingProgramDAO trainingProgramDAO,
-            ProfileDAO profileDAO
+            ProfileDAO profileDAO,
+            TrainingSessionSeriesDAO trainingSessionSeriesDAO
     ) {
         this.trainingSessionDAO = trainingSessionDAO;
         this.trainingCalendarDAO = trainingCalendarDAO;
         this.trainingProgramDAO = trainingProgramDAO;
         this.profileDAO = profileDAO;
+        this.trainingSessionSeriesDAO = trainingSessionSeriesDAO;
     }
 
     public TrainingSessionDTO createTrainingSession(
@@ -43,6 +47,8 @@ public class TrainingSessionService {
             Integer calendarId,
             Integer trainingProgramId,
             String notes,
+            boolean repeatWeekly,
+            LocalDate recurrenceEndDate,
             Integer authenticatedUserId
     ) {
         requireAuthenticatedUser(authenticatedUserId);
@@ -76,17 +82,57 @@ public class TrainingSessionService {
             );
         }
 
-        TrainingSession session = new TrainingSession(
-                trainingDate,
-                startTime,
-                endTime,
-                calendar,
-                trainingProgram,
-                notes
-        );
+        if (repeatWeekly && recurrenceEndDate != null
+                && recurrenceEndDate.isBefore(trainingDate)) {
+            throw new ValidationException(
+                    "Recurrence end date cannot be before the first training date"
+            );
+        }
 
-        TrainingSession created =
-                trainingSessionDAO.create(session);
+        TrainingSession session;
+        TrainingSession created;
+
+        if (repeatWeekly) {
+
+            TrainingSessionSeries series =
+                    new TrainingSessionSeries(
+                            trainingDate,
+                            recurrenceEndDate,
+                            startTime,
+                            endTime,
+                            calendar,
+                            trainingProgram
+                    );
+
+            session = new TrainingSession(
+                    trainingDate,
+                    startTime,
+                    endTime,
+                    calendar,
+                    trainingProgram,
+                    notes,
+                    series
+            );
+
+            created =
+                    trainingSessionSeriesDAO.createWithFirstSession(
+                            series,
+                            session
+                    );
+
+        } else {
+
+            session = new TrainingSession(
+                    trainingDate,
+                    startTime,
+                    endTime,
+                    calendar,
+                    trainingProgram,
+                    notes
+            );
+
+            created = trainingSessionDAO.create(session);
+        }
 
         return toDTO(created);
     }
@@ -128,6 +174,78 @@ public class TrainingSessionService {
                 .toList();
     }
 
+    public List<TrainingSessionDTO> getTrainingSessionsForRange(
+            LocalDate from,
+            LocalDate to,
+            Integer authenticatedUserId
+    ) {
+        requireAuthenticatedUser(authenticatedUserId);
+
+        if (from == null || to == null || to.isBefore(from)) {
+            throw new ValidationException(
+                    "A valid date range is required"
+            );
+        }
+
+        // Generate missing occurrences only for calendars
+        // owned by the authenticated user.
+        for (TrainingCalendar calendar :
+                trainingCalendarDAO.getAll()) {
+
+            if (isCalendarOwnedByUser(
+                    calendar,
+                    authenticatedUserId
+            )) {
+                trainingSessionSeriesDAO.generateOccurrences(
+                        calendar.getId(),
+                        from,
+                        to
+                );
+            }
+        }
+
+        return trainingSessionDAO.getByDateRange(from, to)
+                .stream()
+                .filter(session -> isOwnedByUser(
+                        session,
+                        authenticatedUserId
+                ))
+                .map(this::toDTO)
+                .toList();
+    }
+
+    public void stopTrainingSessionSeries(
+            Integer seriesId,
+            boolean removeFutureUncompleted,
+            Integer authenticatedUserId
+    ) {
+        requireAuthenticatedUser(authenticatedUserId);
+
+        if (seriesId == null) {
+            throw new ValidationException(
+                    "Training session series id is required"
+            );
+        }
+
+        TrainingSessionSeries series =
+                trainingSessionSeriesDAO.getById(seriesId);
+
+        TrainingCalendar calendar =
+                trainingCalendarDAO.getById(
+                        series.getCalendar().getId()
+                );
+
+        ensureCalendarOwnership(
+                calendar,
+                authenticatedUserId
+        );
+
+        trainingSessionSeriesDAO.stop(
+                seriesId,
+                removeFutureUncompleted
+        );
+    }
+
     public TrainingSessionDTO updateTrainingSession(
             Integer id,
             LocalDate trainingDate,
@@ -158,7 +276,10 @@ public class TrainingSessionService {
         TrainingSession session =
                 trainingSessionDAO.getById(id);
 
-        ensureSessionOwnership(session, authenticatedUserId);
+        ensureSessionOwnership(
+                session,
+                authenticatedUserId
+        );
 
         TrainingCalendar calendar =
                 trainingCalendarDAO.getById(calendarId);
@@ -166,7 +287,11 @@ public class TrainingSessionService {
         TrainingProgram trainingProgram =
                 trainingProgramDAO.getById(trainingProgramId);
 
-        ensureCalendarOwnership(calendar, authenticatedUserId);
+        ensureCalendarOwnership(
+                calendar,
+                authenticatedUserId
+        );
+
         ensureTrainingProgramOwnership(
                 trainingProgram,
                 authenticatedUserId
@@ -210,9 +335,18 @@ public class TrainingSessionService {
         TrainingSession session =
                 trainingSessionDAO.getById(id);
 
-        ensureSessionOwnership(session, authenticatedUserId);
+        ensureSessionOwnership(
+                session,
+                authenticatedUserId
+        );
 
-        trainingSessionDAO.delete(id);
+        if (session.getSeries() != null) {
+            // Preserve a tombstone so that a later calendar
+            // load cannot recreate this occurrence.
+            trainingSessionDAO.softDelete(session);
+        } else {
+            trainingSessionDAO.delete(id);
+        }
     }
 
     private void validateSessionDetails(
@@ -343,7 +477,9 @@ public class TrainingSessionService {
         }
     }
 
-    private TrainingSessionDTO toDTO(TrainingSession session) {
+    private TrainingSessionDTO toDTO(
+            TrainingSession session
+    ) {
         return new TrainingSessionDTO(
                 session.getId(),
                 session.getCalendar().getId(),
@@ -352,7 +488,14 @@ public class TrainingSessionService {
                 session.getStartTime(),
                 session.getEndTime(),
                 session.isCompleted(),
-                session.getNotes()
+                session.getNotes(),
+                session.getSeries() != null,
+                session.getSeries() == null
+                        ? null
+                        : session.getSeries().getEndDate(),
+                session.getSeries() == null
+                        ? null
+                        : session.getSeries().getId()
         );
     }
 }

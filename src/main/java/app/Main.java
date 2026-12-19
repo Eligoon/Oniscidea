@@ -81,6 +81,9 @@ public class Main {
         TrainingSessionDAO trainingSessionDAO =
                 new TrainingSessionDAO(emf);
 
+        TrainingSessionSeriesDAO trainingSessionSeriesDAO =
+                new TrainingSessionSeriesDAO(emf);
+
         TrainingProgramService trainingProgramService =
                 new TrainingProgramService(
                         trainingProgramDAO,
@@ -148,7 +151,8 @@ public class Main {
                         trainingSessionDAO,
                         trainingCalendarDAO,
                         trainingProgramDAO,
-                        profileDAO
+                        profileDAO,
+                        trainingSessionSeriesDAO
                 );
 
         TrainingSessionController trainingSessionController =
@@ -463,6 +467,16 @@ public class Main {
                     config.routes.get(
                             "/api/training-sessions",
                             trainingSessionController::getAll
+                    );
+
+                    config.routes.get(
+                            "/api/training-sessions/range",
+                            trainingSessionController::getByDateRange
+                    );
+
+                    config.routes.post(
+                            "/api/training-session-series/{id}/stop",
+                            trainingSessionController::stopSeries
                     );
 
                     config.routes.get(

@@ -15,6 +15,7 @@ final class EntityRegistry {
         configuration.addAnnotatedClass(TrainingProgram.class);
         configuration.addAnnotatedClass(TrainingProgramExercise.class);
         configuration.addAnnotatedClass(TrainingSession.class);
+        configuration.addAnnotatedClass(TrainingSessionSeries.class);
         configuration.addAnnotatedClass(Exercise.class);
         configuration.addAnnotatedClass(BodyPart.class);
         configuration.addAnnotatedClass(ExerciseLog.class);

@@ -20,4 +20,7 @@ public class TrainingSessionDTO {
     private LocalTime endTime;
     private boolean completed;
     private String notes;
+    private boolean repeatWeekly;
+    private LocalDate recurrenceEndDate;
+    private Integer seriesId;
 }

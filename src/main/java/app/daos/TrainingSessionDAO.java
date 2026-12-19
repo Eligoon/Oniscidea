@@ -9,6 +9,7 @@ import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
 import jakarta.persistence.TypedQuery;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public class TrainingSessionDAO
@@ -67,11 +68,19 @@ public class TrainingSessionDAO
 
         try (EntityManager em = emf.createEntityManager()) {
             try {
-                TrainingSession session =
-                        em.find(TrainingSession.class, id);
+                List<TrainingSession> sessions =
+                        em.createQuery(
+                                        "SELECT s FROM TrainingSession s " +
+                                                "LEFT JOIN FETCH s.series " +
+                                                "WHERE s.id = :id " +
+                                                "AND s.deletedAt IS NULL",
+                                        TrainingSession.class
+                                )
+                                .setParameter("id", id)
+                                .getResultList();
 
-                if (session != null) {
-                    return session;
+                if (!sessions.isEmpty()) {
+                    return sessions.get(0);
                 }
 
                 throw new ResourceNotFoundException(
@@ -93,7 +102,9 @@ public class TrainingSessionDAO
             try {
                 TypedQuery<TrainingSession> query =
                         em.createQuery(
-                                "SELECT s FROM TrainingSession s",
+                                "SELECT s FROM TrainingSession s " +
+                                        "LEFT JOIN FETCH s.series " +
+                                        "WHERE s.deletedAt IS NULL",
                                 TrainingSession.class
                         );
 
@@ -107,6 +118,40 @@ public class TrainingSessionDAO
             }
         }
     }
+
+    public List<TrainingSession> getByDateRange(
+            LocalDate from,
+            LocalDate to
+    ) {
+        if (from == null || to == null || to.isBefore(from)) {
+            throw new ValidationException(
+                    "A valid training session date range is required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            try {
+                return em.createQuery(
+                                "SELECT s FROM TrainingSession s " +
+                                        "LEFT JOIN FETCH s.series " +
+                                        "WHERE s.deletedAt IS NULL " +
+                                        "AND s.trainingDate BETWEEN :from AND :to " +
+                                        "ORDER BY s.trainingDate, s.startTime",
+                                TrainingSession.class
+                        )
+                        .setParameter("from", from)
+                        .setParameter("to", to)
+                        .getResultList();
+
+            } catch (PersistenceException e) {
+                throw new DatabaseException(
+                        "Get training sessions by date range failed",
+                        e
+                );
+            }
+        }
+    }
+
 
     @Override
     public TrainingSession update(TrainingSession session) {
@@ -122,19 +167,35 @@ public class TrainingSessionDAO
             em.getTransaction().begin();
 
             try {
-                TrainingSession existing =
-                        em.find(
-                                TrainingSession.class,
-                                session.getId()
-                        );
+                List<TrainingSession> sessions =
+                        em.createQuery(
+                                        "SELECT s FROM TrainingSession s " +
+                                                "LEFT JOIN FETCH s.series " +
+                                                "WHERE s.id = :id " +
+                                                "AND s.deletedAt IS NULL",
+                                        TrainingSession.class
+                                )
+                                .setParameter("id", session.getId())
+                                .getResultList();
 
-                if (existing == null) {
+                if (sessions.isEmpty()) {
                     throw new ResourceNotFoundException(
                             "Training session not found"
                     );
                 }
 
-                updated = em.merge(session);
+                updated = sessions.get(0);
+
+                updated.update(
+                        session.getTrainingDate(),
+                        session.getStartTime(),
+                        session.getEndTime(),
+                        session.isCompleted(),
+                        session.getNotes(),
+                        session.getCalendar(),
+                        session.getTrainingProgram()
+                );
+
                 em.getTransaction().commit();
 
             } catch (PersistenceException e) {
@@ -157,6 +218,50 @@ public class TrainingSessionDAO
         }
 
         return updated;
+    }
+
+
+    public void softDelete(TrainingSession session) {
+        if (session == null || session.getId() == null) {
+            throw new ValidationException(
+                    "Training session id is required"
+            );
+        }
+
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+
+            try {
+                TrainingSession managed =
+                        em.find(
+                                TrainingSession.class,
+                                session.getId()
+                        );
+
+                if (managed == null || managed.getDeletedAt() != null) {
+                    throw new ResourceNotFoundException(
+                            "Training session not found"
+                    );
+                }
+
+                managed.markDeleted();
+                em.getTransaction().commit();
+
+            } catch (RuntimeException e) {
+                if (em.getTransaction().isActive()) {
+                    em.getTransaction().rollback();
+                }
+
+                if (e instanceof PersistenceException) {
+                    throw new DatabaseException(
+                            "Delete training session failed",
+                            e
+                    );
+                }
+
+                throw e;
+            }
+        }
     }
 
     @Override

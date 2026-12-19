@@ -17,6 +17,10 @@ import java.util.Objects;
 @Builder
 @ToString
 @Entity
+@Table(uniqueConstraints = @UniqueConstraint(
+        name = "uk_training_session_series_date",
+        columnNames = {"series_id", "series_occurrence_date"}
+))
 public class TrainingSession {
 
     @Id
@@ -47,6 +51,14 @@ public class TrainingSession {
     @ToString.Exclude
     private TrainingProgram trainingProgram;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "series_id")
+    @ToString.Exclude
+    private TrainingSessionSeries series;
+
+    @Column(name = "series_occurrence_date")
+    private LocalDate seriesOccurrenceDate;
+
     @OneToMany(
             mappedBy = "trainingSession",
             cascade = CascadeType.ALL,
@@ -54,8 +66,7 @@ public class TrainingSession {
     )
     @ToString.Exclude
     @Builder.Default
-    private List<ExerciseLog> exerciseLogs =
-            new ArrayList<>();
+    private List<ExerciseLog> exerciseLogs = new ArrayList<>();
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -89,6 +100,41 @@ public class TrainingSession {
         this.trainingProgram = trainingProgram;
         this.notes = notes;
         this.completed = false;
+    }
+
+    public TrainingSession(
+            LocalDate trainingDate,
+            LocalTime startTime,
+            LocalTime endTime,
+            TrainingCalendar calendar,
+            TrainingProgram trainingProgram,
+            String notes,
+            TrainingSessionSeries series
+    ) {
+        this(
+                trainingDate,
+                startTime,
+                endTime,
+                calendar,
+                trainingProgram,
+                notes
+        );
+
+        this.series = series;
+        this.seriesOccurrenceDate =
+                series == null ? null : trainingDate;
+    }
+
+    public void setSeries(TrainingSessionSeries series) {
+        this.series = series;
+
+        if (series != null && this.seriesOccurrenceDate == null) {
+            this.seriesOccurrenceDate = this.trainingDate;
+        }
+    }
+
+    public void markDeleted() {
+        this.deletedAt = LocalDateTime.now();
     }
 
     public void update(
