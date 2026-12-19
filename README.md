@@ -4,7 +4,7 @@
 
 ### Vision
 
-Oniscidea is a backend API for planning and tracking strength training. Users can organize profiles, calendars, training programs, exercises, and workout logs. Training sessions are scheduled and managed through Oniscidea's own training calendar.
+Oniscidea is a backend API for planning and tracking training. Users can organize profiles, calendars, training programs, exercises, and workout logs. Training sessions are scheduled and managed through Oniscidea's own training calendar.
 
 ### Links
 
@@ -36,8 +36,8 @@ Oniscidea is a Java REST API. HTTP requests are handled by controllers, business
 - PostgreSQL
 - Maven
 - JWT authentication
-- JUnit and the testing tools configured in the project
-- Docker for deployment
+- JUnit, Gherkin and Cucumber and the testing tools configured in the project
+- Docker, Caddy and Watchtower for deployment
 - Git and GitHub for version control
 
 ### Architecture diagram
@@ -52,20 +52,21 @@ Oniscidea is a Java REST API. HTTP requests are handled by controllers, business
 
 **DTOs for the API.** Request and response DTOs keep API payloads separate from the persistence entities.
 
-**Centralized error handling.** The Javalin application maps API exceptions to HTTP status codes and structured error responses. Invalid JSON receives a `400` response, and unexpected exceptions are logged and return a generic `500` response.
+**Centralized error handling.** The Javalin application maps API exceptions to HTTP status codes and structured error responses.
 
 ## Data Model
 
 ### ERD
 
-![Entity relationship diagram](img_1.png)
+![Entity relationship diagram](docs/ERD.png)
 
 ### Important entities and relationships
 
 - **User** — registered account with a name, email, password, timestamps, and one or more profiles.
 - **Profile** — belongs to a user. A profile groups that user's training calendars, training programs, and notes.
 - **TrainingCalendar** — belongs to a profile and contains training sessions.
-- **TrainingSession** — belongs to a training calendar and a training program. It stores the date, start and end times, completion state, and notes. A session can have exercise logs.
+- **TrainingSession** — belongs to a training calendar and a training program. It stores the date, start and end times, completion state, and notes. A session can have exercise logs and can optionally belong to a recurring training session series.
+- **TrainingSessionSeries** — defines an optional weekly recurring schedule. It stores the start date, optional end date, start and end times, associated calendar and training program, and whether the series is active. Each generated occurrence is an independent training session.
 - **TrainingProgram** — belongs to a profile and contains ordered training-program exercises.
 - **TrainingProgramExercise** — joins a training program to an exercise and stores its order and planned sets, reps, and rest time.
 - **Exercise** — stores an exercise name and description. It can be a shared exercise or owned by a user, and it can be associated with multiple body parts.
@@ -74,7 +75,7 @@ Oniscidea is a Java REST API. HTTP requests are handled by controllers, business
 - **SetLog** — records an individual set, including set number, weight, reps, RIR (reps in reserve), and completion state.
 - **Note** — a titled text note belonging to a profile.
 
-The main ownership path is `User → Profile → TrainingCalendar → TrainingSession`. Profiles also own training programs and notes. Training sessions reference a training program; programs connect to exercises through `TrainingProgramExercise`. Workout results are recorded through `TrainingSession → ExerciseLog → SetLog`. Exercises and body parts have a many-to-many relationship.
+The main ownership path is `User → Profile → TrainingCalendar → TrainingSession`. Profiles also own training programs and notes. Training sessions reference a training program and can optionally belong to a `TrainingSessionSeries`. A series generates independent weekly training sessions within the requested date range. Workout results are recorded through `TrainingSession → ExerciseLog → SetLog`. Training programs connect to exercises through `TrainingProgramExercise`, and exercises and body parts have a many-to-many relationship.
 
 ## API Documentation
 
@@ -122,11 +123,13 @@ All application endpoints use the `/api` prefix. Except for the public routes de
 | `GET` | `/api/calendars/{id}` | Get a calendar |
 | `PUT` | `/api/calendars/{id}` | Update a calendar |
 | `DELETE` | `/api/calendars/{id}` | Delete a calendar |
-| `POST` | `/api/training-sessions` | Create a training session |
+| `POST` | `/api/training-sessions` | Create a training session, optionally with weekly recurrence |
 | `GET` | `/api/training-sessions` | List training sessions |
+| `GET` | `/api/training-sessions/range?from={date}&to={date}` | Get training sessions within a date range and generate any missing recurring occurrences |
 | `GET` | `/api/training-sessions/{id}` | Get a session |
 | `PUT` | `/api/training-sessions/{id}` | Update a session |
 | `DELETE` | `/api/training-sessions/{id}` | Delete a session |
+| `POST` | `/api/training-session-series/{id}/stop?removeFutureUncompleted={true\|false}` | Stop a recurring series, optionally removing future uncompleted sessions |
 
 Example request to create a training session:
 
@@ -143,11 +146,19 @@ Authorization: Bearer <token>
   "date": "2026-11-06",
   "startTime": "10:00:00",
   "endTime": "10:45:00",
-  "note": "Strength training"
+  "notes": "Strength training",
+  "repeatWeekly": true,
+  "recurrenceEndDate": "2026-12-18"
 }
 ```
 
-A successful response includes the created session's ID and its fields.
+The `repeatWeekly` and `recurrenceEndDate` fields are optional. When `repeatWeekly` is true, the session starts a weekly recurring series. The end date is optional; when omitted, the series continues until manually stopped.
+
+Recurring occurrences are generated when sessions are requested for a date range. Existing occurrences are not duplicated when the same range is requested again. Each occurrence is an independent training session with its own completion state, notes, and exercise logs.
+
+A recurring series can be stopped while retaining all existing sessions, or stopped while removing future uncompleted sessions. Completed sessions and their exercise logs are preserved.
+
+A successful response includes the created session's ID and its fields, including recurrence information when applicable.
 
 ### Exercises and body parts
 
@@ -191,6 +202,8 @@ A successful response includes the created session's ID and its fields.
 - As a user, I want to register an account.
 - As a user, I want to log in and out, and receive a token.
 - As a user, I want to be able to pick or create a training session on a calendar.
+- As a user, I want to be able to schedule weekly recurring training sessions.
+- As a user, I want to be able to stop a recurring series while keeping completed sessions and their workout logs.
 - As a user, I want body parts in an exercise to be color coded.
 - As a user, I want to be able to write notes for my training sessions.
 - As a user, I want to be able to mark if I've done my training or not.
@@ -200,6 +213,6 @@ A successful response includes the created session's ID and its fields.
 
 ## Development Notes
 
-The project separates API handling, business logic, and persistence into different layers. Training sessions are managed through Oniscidea's own training calendar, with session dates, times, completion state, and notes stored in the application's database.
+The project separates API handling, business logic, and persistence into different layers. Training sessions are managed through Oniscidea's own training calendar, with session dates, times, completion state, and notes stored in the application's database. Weekly recurring sessions are generated as needed when a date range is requested.
 
 For local development, configure the database connection outside source control. Never commit real passwords, access tokens, or other secrets.

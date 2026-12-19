@@ -1,95 +1,151 @@
+
 @startuml
-'https://plantuml.com/sequence-diagram
+'https://plantuml.com/class-diagram
+
+skinparam classAttributeIconSize 0
 
 Class Main {
- + main(String[] args)
- }
+  + main(String[] args)
+}
 
- Class User {
- - id
- - name
- - email
- - passwordHash
- }
+Class User {
+  - id
+  - name
+  - email
+  - passwordHash
+}
 
- Class Profile {
-- id
-- name
-- user
- }
+Class Profile {
+  - id
+  - name
+  - user
+}
 
- Class TrainingCalendar {
- - id
- - name
- - profile
- }
+Class TrainingCalendar {
+  - id
+  - name
+  - profile
+}
 
- Class TrainingProgram {
- - id
- - name
- - description
- }
+Class TrainingProgram {
+  - id
+  - name
+  - description
+}
 
- Class TrainingSession {
- - id
- - date
- - completed
- - completedAt
- - calendar
- - trainingProgram
- }
+Class TrainingSessionSeries {
+  - id
+  - startDate
+  - endDate
+  - startTime
+  - endTime
+  - active
+  - calendar
+  - trainingProgram
+  - createdAt
+  - updatedAt
+}
 
- Class BodyPart {
- - id
- - name
- - color
- }
+Class TrainingSession {
+  - id
+  - date
+  - startTime
+  - endTime
+  - completed
+  - notes
+  - calendar
+  - trainingProgram
+  - series
+  - seriesOccurrenceDate
+  - createdAt
+  - updatedAt
+  - deletedAt
+}
 
- Class Exercise {
- - id
- - name
- - description
- }
+Class BodyPart {
+  - id
+  - name
+  - color
+}
 
- Class TrainingProgramExercise {
- - id
- - trainingProgram
- - exercise
- - orderIndex
- - plannedSets
- - plannedReps
- - plannedWeight
- - notes
- }
+Class Exercise {
+  - id
+  - name
+  - description
+}
 
- Class TrainingNote {
- - id
- - text
- - trainingSession
- }
+Class TrainingProgramExercise {
+  - id
+  - trainingProgram
+  - exercise
+  - orderIndex
+  - plannedSets
+  - plannedReps
+  - plannedWeight
+  - notes
+}
 
- Class Note {
- - id
- - title
- - text
- - profile
- }
+Class TrainingNote {
+  - id
+  - text
+  - trainingSession
+}
 
- Class ExerciseLog {
- - id
- - trainingSession
- - exercise
- - notes
- }
+Class Note {
+  - id
+  - title
+  - text
+  - profile
+}
 
- Class SetLog {
- - id
- - exerciseLog
- - setNumber
- - weight
- - reps
- - rir
- - completed
- }
+Class ExerciseLog {
+  - id
+  - trainingSession
+  - exercise
+  - notes
+}
+
+Class SetLog {
+  - id
+  - exerciseLog
+  - setNumber
+  - weight
+  - reps
+  - rir
+  - completed
+}
+
+' User and profile relationships
+User "1" -- "1..*" Profile : owns
+
+' Profile relationships
+Profile "1" -- "0..*" TrainingCalendar : has
+Profile "1" -- "0..*" TrainingProgram : has
+Profile "1" -- "0..*" Note : has
+
+' Calendar and training session relationships
+TrainingCalendar "1" -- "0..*" TrainingSession : contains
+TrainingProgram "1" -- "0..*" TrainingSession : assigned to
+
+' Recurring training session relationships
+TrainingCalendar "1" -- "0..*" TrainingSessionSeries : contains
+TrainingProgram "1" -- "0..*" TrainingSessionSeries : assigned to
+TrainingSessionSeries "1" -- "0..*" TrainingSession : generates
+TrainingSession "0..*" -- "0..1" TrainingSessionSeries : belongs to
+
+' Training program and exercise relationships
+TrainingProgram "1" -- "0..*" TrainingProgramExercise : contains
+Exercise "1" -- "0..*" TrainingProgramExercise : included in
+
+' Exercise and body part relationships
+Exercise "0..*" -- "0..*" BodyPart : targets
+
+' Exercise logging relationships
+TrainingSession "1" -- "0..*" ExerciseLog : contains
+Exercise "1" -- "0..*" ExerciseLog : performed as
+ExerciseLog "1" -- "0..*" SetLog : contains
+
+' Training notes
+TrainingSession "1" -- "0..*" TrainingNote : has
 
 @enduml
